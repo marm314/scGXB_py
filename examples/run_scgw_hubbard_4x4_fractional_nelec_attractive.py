@@ -15,18 +15,17 @@ of 9.95); scgw_hubbard.py prints this explicitly.
 
 WHY nelec=9.95 SPECIFICALLY: for this attractive lattice (U=-2, t=1,
 4x4), ph-RPA/GW convergence turns out to be far more fragile than for the
-repulsive case -- a systematic scan (cross-checked with a DIIS-accelerated
-variant, which converges known-good cases in ~4x fewer iterations but
-still fails exactly where plain mixing fails, ruling out "just needs
-better mixing") found only narrow windows of fillings that actually
-converge: nelec in roughly [1.5,1.9] near-empty, [9.95,10.05] right around
-nelec=10, and (already documented) nelec=10 itself and nelec=16 (half
-filling) sit right at/near a genuine ph-RPA pairing/CDW-type instability.
-9.9, 10.1, and most other fillings tried (4, 6, 8, 10.3, 10.5, 12, 14, ...)
-run to MAXITER oscillating without converging, and a few (10.7) diverge
-outright and crash the mu root-find. nelec=9.95 was picked because it
-converges cleanly AND sits right at the edge of the physically relevant
-near-half-filling regime, rather than the near-empty [1.5,1.9] window.
+repulsive case. A systematic filling scan with scgw_hubbard.py's actual
+solver (DIIS with a short warm-up, see the self-consistency loop) found
+only narrow windows of nelec that actually converge: roughly [1.5,2]
+near-empty, and [9.8,10.05] right around nelec=10. Half filling
+(nelec=16) and most fillings in between or beyond -- 4, 6, 8, 9.5, 9.7,
+10.1, 10.2, 10.3, 10.5, 10.7, 10.8, 12, 14 -- run to MAXITER oscillating
+without ever converging; this is a genuine ph-RPA pairing/CDW-type
+instability, not a bug (see README). nelec=9.95 was picked because it
+converges cleanly (16 iterations) AND sits at the physically relevant
+near-half-filling end of that window, rather than the near-empty
+[1.5,2] one.
 
 Regenerates examples/FCIDUMP_attractive if it isn't there yet (see
 run_4x4_hubbard_attractive.py), then runs examples/../scgw_hubbard.py on it

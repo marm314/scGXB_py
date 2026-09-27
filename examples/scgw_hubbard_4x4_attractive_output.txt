@@ -1,4 +1,4 @@
-Electron count: overriding file NELEC=16 -> running at nelec=10
+Electron count: overriding file NELEC=16 -> running scGW at nelec=10.0
 RHF: E = -27.12500000 | nmo (sites) = 16 | gap = 2.0000
 RI:  naux = 16  (16 attractive/signed auxiliary mode(s))
 IR:  Lambda = 2400 | L_F = 50 | L_B = 50
@@ -7,41 +7,17 @@ it  2  E = -28.78332289  Ec = -3.544319  mu = -1.3822  Tr dgam = -9.08e-15  |dSi
 it  3  E = -28.78376695  Ec = -3.579773  mu = -1.4059  Tr dgam = -5.20e-14  |dSigma| = 1.17e-01  IR-decay = 2.0e-07
 it  4  E = -28.76035472  Ec = -3.588180  mu = -1.4203  Tr dgam = -6.62e-14  |dSigma| = 6.32e-02  IR-decay = 2.0e-07
 it  5  E = -28.73521971  Ec = -3.586557  mu = -1.4287  Tr dgam = -6.08e-14  |dSigma| = 3.49e-02  IR-decay = 2.0e-07
-it  6  E = -28.71640568  Ec = -3.583052  mu = -1.4337  Tr dgam = -5.58e-14  |dSigma| = 1.96e-02  IR-decay = 2.0e-07
-it  7  E = -28.70422318  Ec = -3.580157  mu = -1.4365  Tr dgam = -5.47e-14  |dSigma| = 1.11e-02  IR-decay = 2.0e-07
-it  8  E = -28.69687412  Ec = -3.578226  mu = -1.4381  Tr dgam = -5.18e-14  |dSigma| = 6.37e-03  IR-decay = 2.0e-07
-it  9  E = -28.69260325  Ec = -3.577049  mu = -1.4390  Tr dgam = -5.25e-14  |dSigma| = 3.67e-03  IR-decay = 2.0e-07
-it 10  E = -28.69017050  Ec = -3.576364  mu = -1.4395  Tr dgam = -5.05e-14  |dSigma| = 2.13e-03  IR-decay = 2.0e-07
-it 11  E = -28.68879897  Ec = -3.575975  mu = -1.4398  Tr dgam = -5.29e-14  |dSigma| = 1.24e-03  IR-decay = 2.0e-07
-it 12  E = -28.68802917  Ec = -3.575757  mu = -1.4400  Tr dgam = -5.10e-14  |dSigma| = 7.25e-04  IR-decay = 2.0e-07
-it 13  E = -28.68759739  Ec = -3.575636  mu = -1.4401  Tr dgam = -5.12e-14  |dSigma| = 4.25e-04  IR-decay = 2.0e-07
-it 14  E = -28.68735477  Ec = -3.575570  mu = -1.4401  Tr dgam = -5.15e-14  |dSigma| = 2.50e-04  IR-decay = 2.0e-07
-it 15  E = -28.68721793  Ec = -3.575533  mu = -1.4402  Tr dgam = -5.26e-14  |dSigma| = 1.48e-04  IR-decay = 2.0e-07
-it 16  E = -28.68714036  Ec = -3.575513  mu = -1.4402  Tr dgam = -5.52e-14  |dSigma| = 8.75e-05  IR-decay = 2.0e-07
-it 17  E = -28.68709611  Ec = -3.575502  mu = -1.4402  Tr dgam = -5.18e-14  |dSigma| = 5.20e-05  IR-decay = 2.0e-07
-it 18  E = -28.68707069  Ec = -3.575496  mu = -1.4402  Tr dgam = -5.26e-14  |dSigma| = 3.10e-05  IR-decay = 2.0e-07
-it 19  E = -28.68705596  Ec = -3.575493  mu = -1.4402  Tr dgam = -5.37e-14  |dSigma| = 1.85e-05  IR-decay = 2.0e-07
-it 20  E = -28.68704735  Ec = -3.575491  mu = -1.4402  Tr dgam = -5.27e-14  |dSigma| = 1.11e-05  IR-decay = 2.0e-07
-it 21  E = -28.68704228  Ec = -3.575490  mu = -1.4402  Tr dgam = -5.18e-14  |dSigma| = 6.67e-06  IR-decay = 2.0e-07
-it 22  E = -28.68703925  Ec = -3.575490  mu = -1.4402  Tr dgam = -5.42e-14  |dSigma| = 4.02e-06  IR-decay = 2.0e-07
-it 23  E = -28.68703744  Ec = -3.575490  mu = -1.4402  Tr dgam = -5.05e-14  |dSigma| = 2.42e-06  IR-decay = 2.0e-07
-it 24  E = -28.68703634  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.09e-14  |dSigma| = 1.46e-06  IR-decay = 2.0e-07
-it 25  E = -28.68703566  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.18e-14  |dSigma| = 8.80e-07  IR-decay = 2.0e-07
-it 26  E = -28.68703524  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.16e-14  |dSigma| = 5.28e-07  IR-decay = 2.0e-07
-it 27  E = -28.68703498  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.14e-14  |dSigma| = 3.13e-07  IR-decay = 2.0e-07
-it 28  E = -28.68703482  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.21e-14  |dSigma| = 1.82e-07  IR-decay = 2.0e-07
-it 29  E = -28.68703472  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.02e-14  |dSigma| = 1.02e-07  IR-decay = 2.0e-07
-it 30  E = -28.68703465  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.07e-14  |dSigma| = 5.36e-08  IR-decay = 2.0e-07
-it 31  E = -28.68703461  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.05e-14  |dSigma| = 2.86e-08  IR-decay = 2.0e-07
-it 32  E = -28.68703458  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.36e-14  |dSigma| = 3.29e-08  IR-decay = 2.0e-07
-it 33  E = -28.68703456  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.43e-14  |dSigma| = 3.63e-08  IR-decay = 2.0e-07
-it 34  E = -28.68703455  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.52e-14  |dSigma| = 3.86e-08  IR-decay = 2.0e-07
-it 35  E = -28.68703455  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.46e-14  |dSigma| = 4.00e-08  IR-decay = 2.0e-07
+it  6  E = -28.67576187  Ec = -3.569419  mu = -1.4406  Tr dgam = -5.06e-14  |dSigma| = 3.61e-03  IR-decay = 2.0e-07
+it  7  E = -28.68825134  Ec = -3.576027  mu = -1.4402  Tr dgam = -5.30e-14  |dSigma| = 3.28e-04  IR-decay = 2.0e-07
+it  8  E = -28.68710066  Ec = -3.575511  mu = -1.4402  Tr dgam = -5.10e-14  |dSigma| = 1.61e-05  IR-decay = 2.0e-07
+it  9  E = -28.68703392  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.18e-14  |dSigma| = 2.47e-07  IR-decay = 2.0e-07
+it 10  E = -28.68703450  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.31e-14  |dSigma| = 7.27e-08  IR-decay = 2.0e-07
+it 11  E = -28.68703449  Ec = -3.575489  mu = -1.4402  Tr dgam = -5.12e-14  |dSigma| = 5.61e-08  IR-decay = 2.0e-07
 Converged.
 
-scGW total energy : -28.68703455
+scGW total energy : -28.68703449
 RHF total energy  : -27.12500000
-GM correlation    : -3.57548930
+GM correlation    : -3.57548928
 nat-orb occupations (top 8): [1.9373 1.8256 1.8256 1.8256 1.8256 0.1016 0.1016 0.1016]
 
 Converged density matrix in the site basis, 1 spin channel (Tr = 5.000000):

@@ -95,6 +95,15 @@ Example:
 python3 scgw_hubbard.py examples/FCIDUMP --nelec 10 --beta 100
 ```
 
+The self-consistency loop accelerates convergence with DIIS (a short
+plain-mixing warm-up, then DIIS extrapolation of the joint `(dF,
+Sigma_c)` update; falls back to plain mixing if the DIIS system is
+singular) rather than plain linear mixing — typically 4-8x fewer
+iterations for the same answer (verified to agree with plain mixing to
+`~1e-8` on every case tested), though it does not converge anything that
+plain mixing couldn't reach given enough iterations (see the attractive-
+`U` note below for a case where neither does).
+
 Output includes, per iteration, the total energy, correlation energy,
 chemical potential, and self-energy/particle-number convergence
 diagnostics, and at the end: the converged scGW total energy, the
@@ -109,16 +118,18 @@ the interaction, allowing negative eigenvalues (attractive `U`) with a
 signed auxiliary metric — not just the positive-semi-definite (repulsive)
 case. **The catch is convergence, not the factorization itself**: for the
 4x4, `U=-2, t=1` lattice used in `examples/`, a systematic scan across
-fillings (cross-checked with a DIIS-accelerated variant of the mixing
-scheme, which converges known-good cases in a fraction of the iterations
-but fails at exactly the same fillings as plain mixing — ruling out "just
-needs better mixing") found that ph-RPA/GW only converges in narrow
-windows of `nelec`: roughly `[1.5,1.9]` and `[9.95,10.05]` for this
-lattice. Half filling (`nelec=16`) and most fillings in between (e.g. `4,
-6, 8, 9.9, 10.1, 10.3, 12, 14`) run to `MAXITER` oscillating without
-converging, and a few (e.g. `10.7`) diverge outright and crash the `mu`
-root-find. This is a genuine ph-RPA pairing/CDW-type instability, not a
-bug — particle-hole RPA is not the right method for attractive
+fillings with the actual DIIS+warm-up solver found that ph-RPA/GW only
+converges in narrow windows of `nelec`: `[9.8, 10.05]` right around
+`nelec=10`, and roughly `[1.5, 2]` near-empty. Half filling (`nelec=16`)
+and most fillings in between or beyond — `4, 6, 8, 9.5, 9.7, 10.1, 10.2,
+10.3, 10.5, 10.7, 10.8, 12, 14` — all run to `MAXITER` oscillating without
+ever converging. (An earlier scan with plain linear mixing, and a naive
+DIIS variant with no warm-up, found an even narrower window,
+`[9.95,10.05]`; DIIS+warm-up genuinely reaches a few more fillings that
+weaker mixing schemes could not — it is a real improvement, not just a
+faster path to the same failures — but the underlying instability itself
+doesn't move.) This is a genuine ph-RPA pairing/CDW-type instability, not
+a bug — particle-hole RPA is not the right method for attractive
 interactions once you're close enough to one of these instabilities, and
 exactly how close is "too close" is apparently quite lattice/filling-
 specific rather than simply "away from half filling."

@@ -8,48 +8,22 @@ it  2  E = -28.71845497  Ec = -3.562888  mu = -2.7135  Tr dgam = +7.95e+00  |dSi
 it  3  E = -28.66530147  Ec = -3.571711  mu = -2.7345  Tr dgam = +7.95e+00  |dSigma| = 2.74e-01  IR-decay = 1.3e-07
 it  4  E = -28.62344580  Ec = -3.569499  mu = -2.7482  Tr dgam = +7.95e+00  |dSigma| = 1.50e-01  IR-decay = 2.6e-07
 it  5  E = -28.59348182  Ec = -3.564116  mu = -2.7570  Tr dgam = +7.95e+00  |dSigma| = 8.26e-02  IR-decay = 7.1e-08
-it  6  E = -28.57394498  Ec = -3.559272  mu = -2.7625  Tr dgam = +7.95e+00  |dSigma| = 4.60e-02  IR-decay = 4.7e-08
-it  7  E = -28.56186952  Ec = -3.555837  mu = -2.7657  Tr dgam = +7.95e+00  |dSigma| = 2.59e-02  IR-decay = 4.1e-08
-it  8  E = -28.55461882  Ec = -3.553653  mu = -2.7673  Tr dgam = +7.95e+00  |dSigma| = 1.49e-02  IR-decay = 3.8e-08
-it  9  E = -28.55037205  Ec = -3.552352  mu = -2.7680  Tr dgam = +7.95e+00  |dSigma| = 8.73e-03  IR-decay = 3.7e-08
-it 10  E = -28.54796838  Ec = -3.551613  mu = -2.7683  Tr dgam = +7.95e+00  |dSigma| = 5.21e-03  IR-decay = 3.7e-08
-it 11  E = -28.54667561  Ec = -3.551207  mu = -2.7684  Tr dgam = +7.95e+00  |dSigma| = 3.15e-03  IR-decay = 3.7e-08
-it 12  E = -28.54603020  Ec = -3.550988  mu = -2.7684  Tr dgam = +7.95e+00  |dSigma| = 1.89e-03  IR-decay = 3.7e-08
-it 13  E = -28.54574110  Ec = -3.550869  mu = -2.7685  Tr dgam = +7.95e+00  |dSigma| = 1.12e-03  IR-decay = 3.7e-08
-it 14  E = -28.54563099  Ec = -3.550801  mu = -2.7685  Tr dgam = +7.95e+00  |dSigma| = 6.33e-04  IR-decay = 3.7e-08
-it 15  E = -28.54559794  Ec = -3.550761  mu = -2.7686  Tr dgam = +7.95e+00  |dSigma| = 3.40e-04  IR-decay = 3.7e-08
-it 16  E = -28.54558896  Ec = -3.550735  mu = -2.7687  Tr dgam = +7.95e+00  |dSigma| = 1.71e-04  IR-decay = 3.7e-08
-it 17  E = -28.54558115  Ec = -3.550718  mu = -2.7687  Tr dgam = +7.95e+00  |dSigma| = 8.03e-05  IR-decay = 3.7e-08
-it 18  E = -28.54556832  Ec = -3.550707  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 3.76e-05  IR-decay = 3.7e-08
-it 19  E = -28.54555197  Ec = -3.550701  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 2.23e-05  IR-decay = 3.7e-08
-it 20  E = -28.54553577  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 1.59e-05  IR-decay = 3.7e-08
-it 21  E = -28.54552272  Ec = -3.550696  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 1.49e-05  IR-decay = 3.7e-08
-it 22  E = -28.54551420  Ec = -3.550696  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 1.39e-05  IR-decay = 3.7e-08
-it 23  E = -28.54551007  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 1.18e-05  IR-decay = 3.7e-08
-it 24  E = -28.54550926  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 8.80e-06  IR-decay = 3.7e-08
-it 25  E = -28.54551039  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 5.61e-06  IR-decay = 3.7e-08
-it 26  E = -28.54551225  Ec = -3.550698  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 2.83e-06  IR-decay = 3.7e-08
-it 27  E = -28.54551401  Ec = -3.550698  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 2.26e-06  IR-decay = 3.7e-08
-it 28  E = -28.54551524  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 1.59e-06  IR-decay = 3.7e-08
-it 29  E = -28.54551585  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 8.15e-07  IR-decay = 3.7e-08
-it 30  E = -28.54551596  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 7.60e-07  IR-decay = 3.7e-08
-it 31  E = -28.54551576  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 5.22e-07  IR-decay = 3.7e-08
-it 32  E = -28.54551545  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 3.66e-07  IR-decay = 3.7e-08
-it 33  E = -28.54551516  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 3.57e-07  IR-decay = 3.7e-08
-it 34  E = -28.54551495  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 2.58e-07  IR-decay = 3.7e-08
-it 35  E = -28.54551484  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 1.78e-07  IR-decay = 3.7e-08
-it 36  E = -28.54551482  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 1.59e-07  IR-decay = 3.7e-08
-it 37  E = -28.54551485  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 1.08e-07  IR-decay = 3.7e-08
-it 38  E = -28.54551490  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 5.93e-08  IR-decay = 3.7e-08
-it 39  E = -28.54551495  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 5.91e-08  IR-decay = 3.7e-08
-it 40  E = -28.54551498  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 4.36e-08  IR-decay = 3.7e-08
-it 41  E = -28.54551500  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 2.59e-08  IR-decay = 3.7e-08
-it 42  E = -28.54551500  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 2.45e-08  IR-decay = 3.7e-08
+it  6  E = -28.53839256  Ec = -3.546530  mu = -2.7706  Tr dgam = +7.95e+00  |dSigma| = 2.70e-03  IR-decay = 3.4e-08
+it  7  E = -28.54661410  Ec = -3.551399  mu = -2.7691  Tr dgam = +7.95e+00  |dSigma| = 4.41e-04  IR-decay = 3.6e-08
+it  8  E = -28.54439676  Ec = -3.550578  mu = -2.7680  Tr dgam = +7.95e+00  |dSigma| = 8.42e-04  IR-decay = 3.8e-08
+it  9  E = -28.54471889  Ec = -3.550633  mu = -2.7680  Tr dgam = +7.95e+00  |dSigma| = 5.54e-04  IR-decay = 3.8e-08
+it 10  E = -28.54523167  Ec = -3.550651  mu = -2.7686  Tr dgam = +7.95e+00  |dSigma| = 2.00e-04  IR-decay = 3.7e-08
+it 11  E = -28.54551098  Ec = -3.550695  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 4.80e-06  IR-decay = 3.7e-08
+it 12  E = -28.54551671  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 1.15e-06  IR-decay = 3.7e-08
+it 13  E = -28.54551471  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 1.86e-07  IR-decay = 3.7e-08
+it 14  E = -28.54551496  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 1.57e-08  IR-decay = 3.7e-08
+it 15  E = -28.54551498  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 6.96e-10  IR-decay = 3.7e-08
+it 16  E = -28.54551498  Ec = -3.550697  mu = -2.7688  Tr dgam = +7.95e+00  |dSigma| = 7.72e-12  IR-decay = 3.7e-08
 Converged.
 
-scGW total energy : -28.54551500
+scGW total energy : -28.54551498
 RHF total energy  : -27.12500000
-GM correlation    : -3.55069714
+GM correlation    : -3.55069713
 nat-orb occupations (top 8): [1.9367 1.8149 1.8149 1.8149 1.8149 0.1006 0.1006 0.1006]
 
 Converged density matrix in the site basis, 1 spin channel (Tr = 4.975000):

@@ -1,4 +1,4 @@
-Electron count: overriding file NELEC=16 -> running at nelec=10
+Electron count: overriding file NELEC=16 -> running scGW at nelec=10.0
 Core-guess: E = -24.00000000 | nmo (sites) = 16 | gap = 2.0000
 RI:  naux = 16
 IR:  Lambda = 2400 | L_F = 50 | L_B = 50
@@ -7,38 +7,13 @@ it  2  E = -22.04480995  Ec = -1.419190  mu = -0.6329  Tr dgam = +4.96e-16  |dSi
 it  3  E = -21.88609698  Ec = -1.401921  mu = -0.6522  Tr dgam = +2.21e-15  |dSigma| = 5.01e-02  IR-decay = 2.1e-07
 it  4  E = -21.79530509  Ec = -1.392170  mu = -0.6634  Tr dgam = +4.70e-15  |dSigma| = 2.89e-02  IR-decay = 1.6e-07
 it  5  E = -21.74303908  Ec = -1.386611  mu = -0.6700  Tr dgam = +9.16e-16  |dSigma| = 1.66e-02  IR-decay = 1.4e-07
-it  6  E = -21.71283783  Ec = -1.383424  mu = -0.6739  Tr dgam = -3.61e-16  |dSigma| = 9.61e-03  IR-decay = 1.3e-07
-it  7  E = -21.69534532  Ec = -1.381591  mu = -0.6762  Tr dgam = +1.11e-16  |dSigma| = 5.55e-03  IR-decay = 1.3e-07
-it  8  E = -21.68519779  Ec = -1.380535  mu = -0.6775  Tr dgam = -1.54e-13  |dSigma| = 3.21e-03  IR-decay = 1.3e-07
-it  9  E = -21.67930448  Ec = -1.379925  mu = -0.6783  Tr dgam = +9.02e-16  |dSigma| = 1.86e-03  IR-decay = 1.3e-07
-it 10  E = -21.67587881  Ec = -1.379573  mu = -0.6788  Tr dgam = -2.22e-16  |dSigma| = 1.09e-03  IR-decay = 1.3e-07
-it 11  E = -21.67388602  Ec = -1.379370  mu = -0.6790  Tr dgam = +7.49e-16  |dSigma| = 6.36e-04  IR-decay = 1.3e-07
-it 12  E = -21.67272596  Ec = -1.379253  mu = -0.6792  Tr dgam = -7.36e-16  |dSigma| = 3.72e-04  IR-decay = 1.3e-07
-it 13  E = -21.67205021  Ec = -1.379185  mu = -0.6793  Tr dgam = -6.25e-16  |dSigma| = 2.17e-04  IR-decay = 1.3e-07
-it 14  E = -21.67165633  Ec = -1.379146  mu = -0.6793  Tr dgam = +1.11e-16  |dSigma| = 1.27e-04  IR-decay = 1.3e-07
-it 15  E = -21.67142658  Ec = -1.379123  mu = -0.6794  Tr dgam = -7.49e-16  |dSigma| = 7.44e-05  IR-decay = 1.3e-07
-it 16  E = -21.67129248  Ec = -1.379110  mu = -0.6794  Tr dgam = +9.71e-17  |dSigma| = 4.36e-05  IR-decay = 1.3e-07
-it 17  E = -21.67121416  Ec = -1.379102  mu = -0.6794  Tr dgam = +6.38e-16  |dSigma| = 2.56e-05  IR-decay = 1.3e-07
-it 18  E = -21.67116839  Ec = -1.379098  mu = -0.6794  Tr dgam = -5.41e-16  |dSigma| = 1.50e-05  IR-decay = 1.3e-07
-it 19  E = -21.67114162  Ec = -1.379095  mu = -0.6794  Tr dgam = -7.91e-16  |dSigma| = 8.79e-06  IR-decay = 1.3e-07
-it 20  E = -21.67112595  Ec = -1.379094  mu = -0.6794  Tr dgam = +3.89e-16  |dSigma| = 5.16e-06  IR-decay = 1.3e-07
-it 21  E = -21.67111677  Ec = -1.379093  mu = -0.6794  Tr dgam = +1.40e-15  |dSigma| = 3.03e-06  IR-decay = 1.3e-07
-it 22  E = -21.67111139  Ec = -1.379093  mu = -0.6794  Tr dgam = -1.11e-16  |dSigma| = 1.78e-06  IR-decay = 1.3e-07
-it 23  E = -21.67110823  Ec = -1.379092  mu = -0.6794  Tr dgam = -1.67e-15  |dSigma| = 1.04e-06  IR-decay = 1.3e-07
-it 24  E = -21.67110638  Ec = -1.379092  mu = -0.6794  Tr dgam = -2.78e-17  |dSigma| = 6.08e-07  IR-decay = 1.3e-07
-it 25  E = -21.67110529  Ec = -1.379092  mu = -0.6794  Tr dgam = +1.46e-15  |dSigma| = 3.52e-07  IR-decay = 1.3e-07
-it 26  E = -21.67110465  Ec = -1.379092  mu = -0.6794  Tr dgam = +7.22e-16  |dSigma| = 2.03e-07  IR-decay = 1.3e-07
-it 27  E = -21.67110427  Ec = -1.379092  mu = -0.6794  Tr dgam = +1.65e-15  |dSigma| = 1.19e-07  IR-decay = 1.3e-07
-it 28  E = -21.67110405  Ec = -1.379092  mu = -0.6794  Tr dgam = -3.47e-16  |dSigma| = 7.04e-08  IR-decay = 1.3e-07
-it 29  E = -21.67110392  Ec = -1.379092  mu = -0.6794  Tr dgam = +4.72e-16  |dSigma| = 4.19e-08  IR-decay = 1.3e-07
-it 30  E = -21.67110384  Ec = -1.379092  mu = -0.6794  Tr dgam = +7.91e-16  |dSigma| = 2.51e-08  IR-decay = 1.3e-07
-it 31  E = -21.67110379  Ec = -1.379092  mu = -0.6794  Tr dgam = +3.19e-16  |dSigma| = 2.75e-08  IR-decay = 1.3e-07
-it 32  E = -21.67110377  Ec = -1.379092  mu = -0.6794  Tr dgam = -1.37e-15  |dSigma| = 3.24e-08  IR-decay = 1.3e-07
-it 33  E = -21.67110375  Ec = -1.379092  mu = -0.6794  Tr dgam = +5.55e-16  |dSigma| = 3.53e-08  IR-decay = 1.3e-07
-it 34  E = -21.67110374  Ec = -1.379092  mu = -0.6794  Tr dgam = +1.03e-15  |dSigma| = 3.71e-08  IR-decay = 1.3e-07
+it  6  E = -21.67132966  Ec = -1.379115  mu = -0.6794  Tr dgam = +5.13e-16  |dSigma| = 6.26e-05  IR-decay = 1.3e-07
+it  7  E = -21.67110714  Ec = -1.379092  mu = -0.6794  Tr dgam = +2.91e-16  |dSigma| = 8.18e-07  IR-decay = 1.3e-07
+it  8  E = -21.67110373  Ec = -1.379092  mu = -0.6794  Tr dgam = -2.08e-16  |dSigma| = 4.41e-08  IR-decay = 1.3e-07
+it  9  E = -21.67110373  Ec = -1.379092  mu = -0.6794  Tr dgam = +2.50e-16  |dSigma| = 4.11e-08  IR-decay = 1.3e-07
 Converged.
 
-scGW total energy : -21.67110374
+scGW total energy : -21.67110373
 Core-guess total energy  : -24.00000000
 GM correlation    : -1.37909184
 nat-orb occupations (top 8): [1.9781 1.9536 1.9536 1.9536 1.9536 0.0258 0.0258 0.0258]
