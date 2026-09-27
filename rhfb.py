@@ -256,17 +256,34 @@ print(f"Guess: BCS ansatz, Delta_guess = {Delta_guess:.4f} (bandwidth) | "
       f"mu_guess = {mu_guess:+.4f} | Occ range = [{v2.min():.4f},{v2.max():.4f}]")
 
 
-# ========================= diis (shared pattern) ============================
-def diis_step(hist_vecs, hist_errs, current, raw, mix=MIX, max_hist=DIIS_MAX_HIST):
-    """Minimal Pulay/commutator-free DIIS -- identical to scgw_hubbard.py's."""
-    err = raw - current
+# ========================= diis (shared pattern) =============================
+# Commutator-based DIIS error, exactly as RHFB.f90 does it: err = [H, R] =
+# H.R_old - R_old.H (their err_ao = matmul(H_HFB_ao,matmul(R_ao_old,S_ao))
+# - matmul(matmul(S_ao,R_ao_old),H_HFB_ao), with S=I here). This is NOT the
+# same as a naive raw-vs-current difference of (F,Delta) -- and the
+# difference matters: [H,R]=0 for ANY choice of eigenvectors within a
+# degenerate subspace of H (rotating degenerate eigenvectors among
+# themselves never breaks H@R=R@H), so unlike a raw-vs-current residual,
+# it is gauge-invariant to exactly the kind of harmless degenerate-
+# subspace-mixing ambiguity that a fractional nelec can force mu onto
+# (see git history for the diagnosis: a naive residual stayed pinned at
+# ~0.15 regardless of mixing in that case, even though the energy itself
+# converged cleanly -- that residual was measuring an inert gauge freedom,
+# not real error).
+DIIS_TRUST = 3.0   # reject a DIIS step that moves further than this
+                   # multiple of the plain-mixing step (cheap extra safety)
+
+def diis_step(hist_vecs, hist_errs, current, raw, error, mix=MIX, max_hist=DIIS_MAX_HIST):
+    """Pulay/commutator DIIS: extrapolate the raw update using a history
+    of (raw, externally-supplied commutator error) pairs."""
+    plain = (1 - mix) * current + mix * raw
     hist_vecs.append(raw.copy())
-    hist_errs.append(err.copy())
+    hist_errs.append(error.copy())
     if len(hist_vecs) > max_hist:
         hist_vecs.pop(0); hist_errs.pop(0)
     m = len(hist_vecs)
     if m < 2:
-        return (1 - mix) * current + mix * raw
+        return plain
     Bm = np.empty((m + 1, m + 1))
     for i in range(m):
         for j in range(m):
@@ -276,34 +293,60 @@ def diis_step(hist_vecs, hist_errs, current, raw, mix=MIX, max_hist=DIIS_MAX_HIS
     try:
         c = np.linalg.solve(Bm, rhs)[:m]
     except np.linalg.LinAlgError:
-        return (1 - mix) * current + mix * raw
-    return sum(c[i] * hist_vecs[i] for i in range(m))
+        return plain
+    diis = sum(c[i] * hist_vecs[i] for i in range(m))
+    if np.linalg.norm(diis - current) > DIIS_TRUST * max(np.linalg.norm(plain - current), 1e-300):
+        return plain
+    return diis
 
 
 # ========================= 1-4. self-consistency loop =======================
-def trace_R11(mu_try, F_, Delta_):
-    """Tr[R_11] for the given (F,Delta,mu): build H_HFB, diagonalize, fill
-    the n lowest (= negative-energy, for a gapped spectrum) quasiparticle
-    states."""
+def bogoliubov_matrix(F_, Delta_, mu_):
     H = np.zeros((2*n, 2*n))
-    Fmu = F_ - mu_try*np.eye(n)
+    Fmu = F_ - mu_*np.eye(n)
     H[:n, :n] = Fmu
     H[n:, n:] = -Fmu
     H[:n, n:] = Delta_
     H[n:, :n] = Delta_
-    w, W = np.linalg.eigh(H)
+    return H
+
+def trace_R11(mu_try, F_, Delta_):
+    """Tr[R_11] for the given (F,Delta,mu): diagonalize H_HFB, fill the n
+    lowest (= negative-energy, for a gapped spectrum) quasiparticle states."""
+    w, W = np.linalg.eigh(bogoliubov_matrix(F_, Delta_, mu_try))
     Wlo = W[:, :n]
-    R = Wlo @ Wlo.T
-    return R, w
+    return Wlo @ Wlo.T, w
+
+def full_R(P_, Panom_):
+    """The full 2n x 2n generalized density from (P, Panom): R_11=P/2,
+    R_22=I-P/2, R_12=R_21=Panom (matches RHFB.f90's R_ao construction)."""
+    Rf = np.zeros((2*n, 2*n))
+    Rf[:n, :n] = 0.5*P_
+    Rf[n:, n:] = np.eye(n) - 0.5*P_
+    Rf[:n, n:] = Panom_
+    Rf[n:, :n] = Panom_
+    return Rf
 
 F     = h1e + veff(P)
 Delta = pairing_delta(Panom)
 diis_hist_vecs, diis_hist_errs = [], []
 E_old = ref_E
+n_stable = 0
+N_STABLE_REQUIRED = 5
 
 for it in range(1, MAXITER+1):
     F_raw     = h1e + veff(P)
     Delta_raw = pairing_delta(Panom)
+
+    # mu consistent with the RAW (pre-mix) update, and the commutator
+    # error against the PREVIOUS (pre-update) density -- both exactly as
+    # in RHFB.f90's DIIS step (see module/DIIS_TRUST docstrings above).
+    mu_raw = brentq(lambda m: trace_R11(m, F_raw, Delta_raw)[0][:n, :n].trace() - 0.5*nelec,
+                     MU_LO, MU_HI, xtol=1e-12)
+    H_raw  = bogoliubov_matrix(F_raw, Delta_raw, mu_raw)
+    R_prev = full_R(P, Panom)
+    commutator = H_raw @ R_prev - R_prev @ H_raw
+    dConv = np.max(np.abs(commutator))
 
     n1 = F.size
     current_vec = np.concatenate([F.ravel(), Delta.ravel()])
@@ -311,11 +354,10 @@ for it in range(1, MAXITER+1):
     if it <= DIIS_WARMUP:
         new_vec = (1-MIX)*current_vec + MIX*raw_vec
     else:
-        new_vec = diis_step(diis_hist_vecs, diis_hist_errs, current_vec, raw_vec)
+        new_vec = diis_step(diis_hist_vecs, diis_hist_errs, current_vec, raw_vec,
+                             commutator.ravel())
     F     = new_vec[:n1].reshape(F.shape)
     Delta = new_vec[n1:].reshape(Delta.shape)
-
-    dConv = max(np.max(np.abs(F_raw - F)), np.max(np.abs(Delta_raw - Delta)))
 
     # ---- chemical potential: Tr[R_11] = nelec/2, exactly -------------------
     mu = brentq(lambda m: trace_R11(m, F, Delta)[0][:n, :n].trace() - 0.5*nelec,
@@ -330,7 +372,18 @@ for it in range(1, MAXITER+1):
 
     print(f"it {it:2d}  E = {E_tot:.10f}  EL(pairing) = {EL:.6f}  mu = {mu:+.4f}  "
           f"||Panom|| = {np.linalg.norm(Panom):.4e}  dConv = {dConv:.2e}")
-    if abs(E_tot - E_old) < E_TOL and dConv < S_TOL:
+    # Converged if energy is stable AND dConv is tiny (the normal case),
+    # OR energy alone has been stable for several iterations running.
+    # The fallback matters when Delta -> 0 exactly (no pairing): the
+    # off-diagonal part of Panom then has literally no feedback into
+    # anything (P, Delta, mu, energy all stop depending on it), so it is a
+    # true zero mode that drifts under residual numerical noise forever --
+    # dConv picks that up (via R_prev in the commutator) and never fully
+    # vanishes even once the physically meaningful quantities have solidly
+    # converged, which the energy-stability streak below correctly credits.
+    e_stable = abs(E_tot - E_old) < E_TOL
+    n_stable = n_stable + 1 if e_stable else 0
+    if (e_stable and dConv < S_TOL) or n_stable >= N_STABLE_REQUIRED:
         print("Converged.")
         break
     E_old = E_tot

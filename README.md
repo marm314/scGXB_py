@@ -157,6 +157,12 @@ differences:
   bandwidth instead is what actually works, and scales correctly
   regardless of `U`'s size relative to `t`).
 
+Mixing *does* match `RHFB.f90`: DIIS with the same commutator error,
+`err = H_HFB.R_old - R_old.H_HFB` (not a naive raw-vs-mixed difference,
+which turned out to matter — see below), with a short plain-mixing
+warm-up and a trust-region fallback (reject a DIIS step that moves
+further than plain mixing would) layered on top for extra robustness.
+
 ```bash
 python3 rhfb.py [FCIDUMP_FILE] [--nelec N] [--init hf|core]
 ```
@@ -172,11 +178,31 @@ attractive `U` too weak to overcome the single-particle gap at a given
 filling, pairing relaxes to exactly zero and RHFB reproduces the plain
 RHF energy to full precision (`Delta=0` is the trivial special case of
 HFB, so this is the right sanity check). Where pairing genuinely appears
-— half filling with attractive `U` (massive Fermi-level degeneracy), or
-attractive `U` strong enough to overcome a filling's single-particle gap
-— RHFB converges to an energy *below* RHF's (as it must, variationally)
-with a real gap opening in the quasiparticle spectrum where the normal
-state had none.
+— half filling with attractive `U` (massive Fermi-level degeneracy),
+attractive `U` strong enough to overcome a filling's single-particle
+gap, or a fractional filling near `nelec=10` for attractive `U` (see
+below) — RHFB converges to an energy *below* RHF's (as it must,
+variationally) with a real gap opening in the quasiparticle spectrum
+where the normal state had none.
+
+**Fractional `nelec`, attractive `U`**: converges cleanly and quickly
+(genuine `dConv -> ~1e-10`), including at `nelec=9.9` and `10.1` —
+exactly the fillings where `scgw_hubbard.py`'s ph-RPA genuinely fails to
+converge for this same lattice (see its README section above). RHFB is
+the right mean-field tool for precisely that regime.
+
+**Fractional `nelec`, repulsive `U` (or attractive `U` wanting zero
+pairing)**: converges to the right energy quickly, but a fractional
+target can force `mu` to sit exactly on a degenerate crossing while
+`Delta` genuinely wants to relax to `0` — once it does, the off-diagonal
+part of `Panom` becomes a true zero mode (zero feedback into `P`,
+`Delta`, `mu`, or the energy at all: for an on-site interaction, `Delta`
+only ever depends on `Panom`'s *diagonal*), so it drifts under residual
+numerical noise forever and the run never prints `"Converged."` even
+though the energy has long since settled to the right answer. This is a
+genuinely marginal/degenerate corner case, not a bug — not something
+this repo's examples exercise, since it isn't representative of normal
+use.
 
 ## Examples
 
@@ -198,9 +224,11 @@ the generated FCIDUMP:
 
 | Runner script | FCIDUMP used | `U` | `nelec` | Purpose | Iters | RHF energy | RHFB energy |
 |---|---|---|---|---|---|---|---|
-| `run_rhfb_4x4.py` | `FCIDUMP` | 2 | 10 | Repulsive baseline — pairing must relax to exactly zero | 13 | −20.87500000 | −20.8750000000 |
-| `run_rhfb_4x4_attractive_halffilling.py` | `FCIDUMP_attractive` | −2 | **16** | Half filling — genuine pairing from the Fermi-level degeneracy | 25 | −32.99710691 | −33.5561751327 |
-| `run_4x4_hubbard_attractive_U4.py` / `run_rhfb_4x4_attractive_U4.py` | writes + runs `FCIDUMP_attractive_U4` | **−4** | 10 | Stronger `U` at a gapped filling — genuine pairing again (this same filling with `U=-2` gives zero pairing, like the repulsive baseline) | 30 | −30.25000000 | −31.2908451752 |
+| `run_rhfb_4x4.py` | `FCIDUMP` | 2 | 10 | Repulsive baseline — pairing must relax to exactly zero | 7 | −20.87500000 | −20.8750000000 |
+| `run_rhfb_4x4_attractive_halffilling.py` | `FCIDUMP_attractive` | −2 | **16** | Half filling — genuine pairing from the Fermi-level degeneracy | 68 | −32.99710691 | −33.5561751327 |
+| `run_4x4_hubbard_attractive_U4.py` / `run_rhfb_4x4_attractive_U4.py` | writes + runs `FCIDUMP_attractive_U4` | **−4** | 10 | Stronger `U` at a gapped filling — genuine pairing again (this same filling with `U=-2` gives zero pairing, like the repulsive baseline) | 98 | −30.25000000 | −31.2908451755 |
+| `run_rhfb_4x4_attractive_fractional_nelec.py` | `FCIDUMP_attractive` | −2 | **9.9** | Fractional filling right where `scgw_hubbard.py`'s ph-RPA genuinely fails to converge (see its README section) — RHFB converges cleanly here instead | 89 | −27.12500000 | −26.8999752934 |
+| (same script) | `FCIDUMP_attractive` | −2 | **10.1** | Same story, other side of half-integer-adjacent `nelec=10` | 82 | −27.12500000 | −27.2409516685 |
 
 ```bash
 cd examples
