@@ -136,24 +136,19 @@ specific rather than simply "away from half filling."
 
 ## Examples
 
-`examples/` contains ready-to-run 4x4 (16-site) lattices at 10 electrons,
-with their generated FCIDUMP and saved scGW output:
+`examples/` contains ready-to-run scripts for the same 4x4 (16-site) PBC
+lattice (`t=1, t'=0`), each writing its own saved `*_output.txt` next to
+the generated FCIDUMP:
 
-- `run_4x4_hubbard.py` / `run_scgw_hubbard_4x4.py` — repulsive, `U=2, t=1`.
-- `run_4x4_hubbard_attractive.py` / `run_scgw_hubbard_4x4_attractive.py` —
-  attractive, `U=-2, t=1`.
-- `run_scgw_hubbard_4x4_core_init.py` — same repulsive lattice, but with
-  `--init core` instead of the default `--init hf`; compare its saved
-  output to `scgw_hubbard_4x4_output.txt` to see the `--init` consistency
-  check (identical energies/density matrix, different starting basis).
-- `run_scgw_hubbard_4x4_fractional_nelec.py` — same repulsive lattice, but
-  at a fractional `--nelec 10.5` instead of an integer filling (converged
-  density matrix traces to `10.5`, i.e. `5.25` per spin channel).
-- `run_scgw_hubbard_4x4_fractional_nelec_attractive.py` — attractive-`U`
-  counterpart, at `--nelec 9.95` (chosen because it sits inside one of the
-  narrow converging windows described above, near the physically relevant
-  near-half-filling regime; `10.5` — the repulsive example's value —
-  does *not* converge for this attractive lattice, see above).
+| Runner script | FCIDUMP used | `U` | `nelec` | `--init` | Purpose | Iters | scGW energy |
+|---|---|---|---|---|---|---|---|
+| `run_4x4_hubbard.py` | writes `FCIDUMP` | 2 | — | — | Generates the repulsive lattice's Hamiltonian file | — | — |
+| `run_4x4_hubbard_attractive.py` | writes `FCIDUMP_attractive` | −2 | — | — | Generates the attractive lattice's Hamiltonian file | — | — |
+| `run_scgw_hubbard_4x4.py` | `FCIDUMP` | 2 | 10 | hf | Baseline repulsive scGW run | 9 | −21.67110373 |
+| `run_scgw_hubbard_4x4_attractive.py` | `FCIDUMP_attractive` | −2 | 10 | hf | Baseline attractive scGW run (exercises the signed-RI path) | 11 | −28.68703449 |
+| `run_scgw_hubbard_4x4_core_init.py` | `FCIDUMP` | 2 | 10 | **core** | `--init` consistency check — same answer as the baseline from a different starting basis | 9 | −21.67110373 |
+| `run_scgw_hubbard_4x4_fractional_nelec.py` | `FCIDUMP` | 2 | **10.5** | hf | Fractional `--nelec` on the repulsive lattice | 13 | −21.42639936 |
+| `run_scgw_hubbard_4x4_fractional_nelec_attractive.py` | `FCIDUMP_attractive` | −2 | **9.95** | hf | Fractional `--nelec` on the attractive lattice (`10.5`, the repulsive example's value, does *not* converge here — `9.95` was picked to sit inside one of the narrow converging windows described above) | 16 | −28.54551498 |
 
 ```bash
 cd examples
