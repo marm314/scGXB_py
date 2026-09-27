@@ -126,6 +126,9 @@ with their generated FCIDUMP and saved scGW output:
   `--init core` instead of the default `--init hf`; compare its saved
   output to `scgw_hubbard_4x4_output.txt` to see the `--init` consistency
   check (identical energies/density matrix, different starting basis).
+- `run_scgw_hubbard_4x4_fractional_nelec.py` — same repulsive lattice, but
+  at a fractional `--nelec 10.5` instead of an integer filling (converged
+  density matrix traces to `10.5`, i.e. `5.25` per spin channel).
 
 ```bash
 cd examples
