@@ -13,6 +13,7 @@ Hubbard model on a lattice.
 | `scgw_dg_v1.py` | scGW for a closed-shell molecule (PySCF `gto`/`scf`/`df`), formulated in terms of `dG = G - G_HF`. Edit the constants at the top (`ATOM`, `BASIS`, `BETA`, ...) and run. |
 | `hubbard_fcidump.py` | Writes an FCIDUMP-like file for the 2D Hubbard model (`U`, `t`, `t'`, periodic boundary conditions) on a `row_sites x col_sites` lattice. |
 | `scgw_hubbard.py` | scGW for a lattice Hamiltonian read from an FCIDUMP-like file. Same physics engine as `scgw_dg_v1.py`, but the molecule/AO integrals are replaced by a "custom Hamiltonian" RHF and an exact RI factorization built directly from the lattice integrals. |
+| `rhfb.py` | Restricted Hartree-Fock-Bogoliubov (RHFB) for a lattice Hamiltonian read from an FCIDUMP-like file — pairing/BCS-type mean field, for regimes (e.g. attractive `U`) where scGW's particle-hole RPA is not the right method. Shares its FCIDUMP reader, RHF/core guess, signed-RI factorization and DIIS mixing with `scgw_hubbard.py`. |
 | `examples/` | Ready-to-run 4x4 Hubbard lattice examples (repulsive and attractive `U`), including saved output. |
 
 ## Dependencies
@@ -134,6 +135,49 @@ interactions once you're close enough to one of these instabilities, and
 exactly how close is "too close" is apparently quite lattice/filling-
 specific rather than simply "away from half filling."
 
+## 4. Lattice RHFB (`rhfb.py`)
+
+Restricted Hartree-Fock-Bogoliubov: a pairing (BCS-type) mean field, for
+regimes where scGW's particle-hole RPA above is not the right tool (see
+the attractive-`U` note just above — that's exactly the physics RHFB is
+built to handle instead). Built following the algorithm and conventions
+of Mauricio's `RHFB.f90` (QuAcK, `src/HF/RHFB.f90`), with two deliberate
+differences:
+
+- **`mu`-finding**: `scipy.brentq` on a fixed bracket built from the
+  guess orbital energies (`eps.min()-2, eps.max()+2`) — the same pattern
+  `scgw_hubbard.py` uses — rather than `RHFB.f90`'s hand-rolled bisection
+  + finite-difference-Newton scheme.
+- **Initial guess**: not thermal (Fermi-Dirac) smearing. Instead, the
+  analytic BCS ansatz for an assumed constant gap `Delta_guess =
+  eps.max()-eps.min()` (the guess orbitals' full bandwidth): every
+  orbital gets a genuinely fractional occupation and a sizeable pairing-
+  amplitude seed (checked numerically: `Delta_guess ~ |U|` leaves the
+  band-edge orbitals essentially un-fractional — tying it to the
+  bandwidth instead is what actually works, and scales correctly
+  regardless of `U`'s size relative to `t`).
+
+```bash
+python3 rhfb.py [FCIDUMP_FILE] [--nelec N] [--init hf|core]
+```
+
+Same `FCIDUMP_FILE`/`--nelec`/`--init` semantics as `scgw_hubbard.py`
+(fractional/odd `nelec` supported the same way). No `--beta`: this is a
+`T=0` HFB loop — at each iteration, the `n` negative-energy quasiparticle
+states of the `2n x 2n` Bogoliubov matrix are filled exactly, not
+Fermi-smeared.
+
+**Verified behavior** (see `examples/` below): for repulsive `U`, and for
+attractive `U` too weak to overcome the single-particle gap at a given
+filling, pairing relaxes to exactly zero and RHFB reproduces the plain
+RHF energy to full precision (`Delta=0` is the trivial special case of
+HFB, so this is the right sanity check). Where pairing genuinely appears
+— half filling with attractive `U` (massive Fermi-level degeneracy), or
+attractive `U` strong enough to overcome a filling's single-particle gap
+— RHFB converges to an energy *below* RHF's (as it must, variationally)
+with a real gap opening in the quasiparticle spectrum where the normal
+state had none.
+
 ## Examples
 
 `examples/` contains ready-to-run scripts for the same 4x4 (16-site) PBC
@@ -149,6 +193,14 @@ the generated FCIDUMP:
 | `run_scgw_hubbard_4x4_core_init.py` | `FCIDUMP` | 2 | 10 | **core** | `--init` consistency check — same answer as the baseline from a different starting basis | 9 | −21.67110373 |
 | `run_scgw_hubbard_4x4_fractional_nelec.py` | `FCIDUMP` | 2 | **10.5** | hf | Fractional `--nelec` on the repulsive lattice | 13 | −21.42639936 |
 | `run_scgw_hubbard_4x4_fractional_nelec_attractive.py` | `FCIDUMP_attractive` | −2 | **9.95** | hf | Fractional `--nelec` on the attractive lattice (`10.5`, the repulsive example's value, does *not* converge here — `9.95` was picked to sit inside one of the narrow converging windows described above) | 16 | −28.54551498 |
+
+`rhfb.py` examples (same lattice; `RHF energy` is the guess reference RHFB is checked against):
+
+| Runner script | FCIDUMP used | `U` | `nelec` | Purpose | Iters | RHF energy | RHFB energy |
+|---|---|---|---|---|---|---|---|
+| `run_rhfb_4x4.py` | `FCIDUMP` | 2 | 10 | Repulsive baseline — pairing must relax to exactly zero | 13 | −20.87500000 | −20.8750000000 |
+| `run_rhfb_4x4_attractive_halffilling.py` | `FCIDUMP_attractive` | −2 | **16** | Half filling — genuine pairing from the Fermi-level degeneracy | 25 | −32.99710691 | −33.5561751327 |
+| `run_4x4_hubbard_attractive_U4.py` / `run_rhfb_4x4_attractive_U4.py` | writes + runs `FCIDUMP_attractive_U4` | **−4** | 10 | Stronger `U` at a gapped filling — genuine pairing again (this same filling with `U=-2` gives zero pairing, like the repulsive baseline) | 30 | −30.25000000 | −31.2908451752 |
 
 ```bash
 cd examples
