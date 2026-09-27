@@ -72,7 +72,13 @@ python3 scgw_hubbard.py [FCIDUMP_FILE] [--nelec N] [--beta BETA] [--init hf|core
   current directory.
 - `--nelec N`: run at `N` electrons instead of whatever `NELEC` is in the
   file (e.g. to explore fillings away from half filling without
-  regenerating the Hamiltonian file).
+  regenerating the Hamiltonian file). `N` may be fractional or odd (e.g.
+  `10.5`) — the finite-temperature chemical-potential root-find targets
+  it directly. The initial guess (RHF or core diagonalization, see
+  `--init` below) still needs an even integer occupation, so it's built
+  at the nearest even integer to `N` instead (an exact tie, i.e. an odd
+  integer `N`, rounds down, e.g. `11` → guess built at `10`); the scGW
+  loop itself still converges to the exact requested `N`.
 - `--beta BETA`: inverse temperature, in units of `1/t` (default `100`).
 - `--init {hf,core}`: how to build the fixed single-particle basis the
   scGW loop runs in. `hf` (default) converges RHF first; `core` just
