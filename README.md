@@ -65,7 +65,7 @@ Can also be used as a library: `from hubbard_fcidump import write_fcidump`.
 ## 3. Lattice scGW (`scgw_hubbard.py`)
 
 ```bash
-python3 scgw_hubbard.py [FCIDUMP_FILE] [--nelec N] [--beta BETA]
+python3 scgw_hubbard.py [FCIDUMP_FILE] [--nelec N] [--beta BETA] [--init hf|core]
 ```
 
 - `FCIDUMP_FILE` (positional, optional): defaults to `FCIDUMP` in the
@@ -74,6 +74,14 @@ python3 scgw_hubbard.py [FCIDUMP_FILE] [--nelec N] [--beta BETA]
   file (e.g. to explore fillings away from half filling without
   regenerating the Hamiltonian file).
 - `--beta BETA`: inverse temperature, in units of `1/t` (default `100`).
+- `--init {hf,core}`: how to build the fixed single-particle basis the
+  scGW loop runs in. `hf` (default) converges RHF first; `core` just
+  diagonalizes the bare one-body (hopping) Hamiltonian, skipping RHF
+  entirely. The self-consistency loop rebuilds the full mean field and
+  self-energy from scratch either way, so both converge to the *same*
+  final scGW energy and density matrix — `core` is a consistency check
+  (see `examples/run_scgw_hubbard_4x4_core_init.py`), or useful when RHF
+  itself is hard to converge (e.g. a degenerate half-filled shell).
 
 Example:
 
@@ -102,12 +110,16 @@ interactions at that filling, not a bug to work around.
 
 ## Examples
 
-`examples/` contains two ready-to-run 4x4 (16-site) lattices at 10
-electrons, with their generated FCIDUMP and saved scGW output:
+`examples/` contains ready-to-run 4x4 (16-site) lattices at 10 electrons,
+with their generated FCIDUMP and saved scGW output:
 
 - `run_4x4_hubbard.py` / `run_scgw_hubbard_4x4.py` — repulsive, `U=2, t=1`.
 - `run_4x4_hubbard_attractive.py` / `run_scgw_hubbard_4x4_attractive.py` —
   attractive, `U=-2, t=1`.
+- `run_scgw_hubbard_4x4_core_init.py` — same repulsive lattice, but with
+  `--init core` instead of the default `--init hf`; compare its saved
+  output to `scgw_hubbard_4x4_output.txt` to see the `--init` consistency
+  check (identical energies/density matrix, different starting basis).
 
 ```bash
 cd examples
