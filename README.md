@@ -107,12 +107,21 @@ channel (`gamma_up = gamma_down = gamma_total/2` for closed-shell RHF).
 The two-body integrals are factorized exactly via an eigendecomposition of
 the interaction, allowing negative eigenvalues (attractive `U`) with a
 signed auxiliary metric — not just the positive-semi-definite (repulsive)
-case. This works cleanly away from half filling. **At (or near) half
-filling, attractive `U` can hit a genuine pairing/CDW-type instability**
-that particle-hole RPA/GW cannot represent (the screened-interaction
-solve either fails to converge or raises an error if it becomes exactly
-singular) — this is a known limitation of the method for attractive
-interactions at that filling, not a bug to work around.
+case. **The catch is convergence, not the factorization itself**: for the
+4x4, `U=-2, t=1` lattice used in `examples/`, a systematic scan across
+fillings (cross-checked with a DIIS-accelerated variant of the mixing
+scheme, which converges known-good cases in a fraction of the iterations
+but fails at exactly the same fillings as plain mixing — ruling out "just
+needs better mixing") found that ph-RPA/GW only converges in narrow
+windows of `nelec`: roughly `[1.5,1.9]` and `[9.95,10.05]` for this
+lattice. Half filling (`nelec=16`) and most fillings in between (e.g. `4,
+6, 8, 9.9, 10.1, 10.3, 12, 14`) run to `MAXITER` oscillating without
+converging, and a few (e.g. `10.7`) diverge outright and crash the `mu`
+root-find. This is a genuine ph-RPA pairing/CDW-type instability, not a
+bug — particle-hole RPA is not the right method for attractive
+interactions once you're close enough to one of these instabilities, and
+exactly how close is "too close" is apparently quite lattice/filling-
+specific rather than simply "away from half filling."
 
 ## Examples
 
@@ -129,6 +138,11 @@ with their generated FCIDUMP and saved scGW output:
 - `run_scgw_hubbard_4x4_fractional_nelec.py` — same repulsive lattice, but
   at a fractional `--nelec 10.5` instead of an integer filling (converged
   density matrix traces to `10.5`, i.e. `5.25` per spin channel).
+- `run_scgw_hubbard_4x4_fractional_nelec_attractive.py` — attractive-`U`
+  counterpart, at `--nelec 9.95` (chosen because it sits inside one of the
+  narrow converging windows described above, near the physically relevant
+  near-half-filling regime; `10.5` — the repulsive example's value —
+  does *not* converge for this attractive lattice, see above).
 
 ```bash
 cd examples
