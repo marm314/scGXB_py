@@ -25,10 +25,17 @@ by request:
     signs of U -- unlike a naive smearing temperature or Delta_guess~|U|,
     which leaves the band-edge orbitals essentially un-fractional.
 
+A third --init option, 'uniform', skips diagonalization for the guess
+entirely and distributes nelec homogeneously over every site instead
+(same P_ii, same nonzero Panom_ii everywhere) -- a manifestly
+translationally-symmetric starting point, for filling regimes where the
+hf/core guess is itself already an arbitrary symmetry-broken choice (see
+the README's note on nelec=16, exact half filling, for this lattice).
+
 Algorithm (T=0 HFB, in the site basis directly -- our lattice "AO" basis
 already has S=I, so unlike RHFB.f90 there is no orthogonalization (X)
 machinery needed at all):
-  0) Guess P, Panom from the BCS ansatz above.
+  0) Guess P, Panom -- BCS ansatz (hf/core) or uniform occupation, above.
   1) Build F = h1e + veff(P) [J-K/2, signed RI] and Delta = SIGMA *
      [same RI contraction as J, fed Panom instead of P].
   2) DIIS-mix (with a short warm-up) the raw (F,Delta) against the
@@ -74,12 +81,21 @@ def parse_args():
                         "is built at the nearest even integer to this "
                         "value (ties, e.g. an odd integer input, round "
                         "down).")
-    p.add_argument("--init", choices=["hf", "core"], default="hf",
-                   help="how to build the guess orbitals (eps, C) that "
-                        "seed P, Panom (see module docstring): 'hf' "
-                        "(default) converges RHF first; 'core' just "
-                        "diagonalizes the bare one-body (hopping) "
-                        "Hamiltonian, skipping RHF entirely.")
+    p.add_argument("--init", choices=["hf", "core", "uniform"], default="hf",
+                   help="how to build the guess P, Panom (see module "
+                        "docstring): 'hf' (default) converges RHF first, "
+                        "then seeds P/Panom from a BCS ansatz on its "
+                        "orbitals; 'core' does the same but from the bare "
+                        "one-body (hopping) Hamiltonian's eigenstates, "
+                        "skipping RHF entirely; 'uniform' skips any "
+                        "diagonalization for the guess altogether and "
+                        "distributes nelec homogeneously over every site "
+                        "(same P_ii, same Panom_ii everywhere) -- a "
+                        "manifestly translationally-symmetric starting "
+                        "point, useful at highly degenerate fillings (e.g. "
+                        "half filling) where the hf/core guess is itself "
+                        "already an arbitrary symmetry-broken choice among "
+                        "several equally-valid degenerate orbitals.")
     return p.parse_args()
 
 _args = parse_args()
@@ -203,15 +219,10 @@ if _args.init == "hf":
     mf.kernel()
 
     C, eps = mf.mo_coeff, mf.mo_energy
-    ref_label, ref_E = "RHF", mf.e_tot
 else:
+    # 'core' and 'uniform' both need eps for the mu bracket below (and
+    # 'core' for its guess proper); 'uniform' ignores C entirely.
     eps, C = np.linalg.eigh(h1e)
-    gamma_core = 2.0 * C[:, :nocc] @ C[:, :nocc].T
-    ref_label = "Core-guess"
-    ref_E = np.einsum('pq,qp->', h1e, gamma_core) + core_energy
-
-print(f"{ref_label}: E = {ref_E:.8f} | nmo (sites) = {n} | "
-      f"gap = {eps[nocc]-eps[nocc-1]:.4f}")
 
 # ============ 2. Exact RI integrals B[P,p,q] (site basis, no AO->MO) ========
 B, sign = ri_from_eri(eri_ao)
@@ -237,23 +248,57 @@ def pairing_delta(panom):
     return SIGMA * np.einsum('P,Ppq,P->pq', sign, B, np.einsum('Prs,rs->P', B, panom))
 
 
-# ==================== 0. BCS-ansatz guess for P and Panom ===================
-Delta_guess = eps.max() - eps.min()
+# ============================ 0. guess for P and Panom ======================
+if _args.init == "uniform":
+    # Skip any diagonalization for the guess itself: distribute nelec
+    # homogeneously over every site, same P_ii/Panom_ii everywhere -- a
+    # manifestly translationally-symmetric starting point (unlike hf/core,
+    # which pick *some* eigenbasis that, at a degenerate filling, may
+    # already be an arbitrary symmetry-broken choice -- see README). The
+    # Panom seed is still nonzero (same BCS-style u*v formula as below,
+    # just evaluated once for the single uniform occupation rather than
+    # per orbital): a genuinely zero guess Panom would immediately hit the
+    # same "Delta=0 gives a step-function Tr[R_11](mu)" problem documented
+    # in DIIS_TRUST's docstring, for any nelec not already reachable by a
+    # sharp integer per-site filling.
+    occ_site = nelec / (2.0*n)   # per-site, per-spin target occupation
+    P     = 2.0*occ_site*np.eye(n)
+    Panom = np.sqrt(occ_site*(1.0 - occ_site))*np.eye(n)
+    ref_label = "Uniform-guess"
+    ref_E = np.einsum('pq,qp->', h1e, P) + core_energy
+    print(f"{ref_label}: E = {ref_E:.8f} | nmo (sites) = {n} | "
+          f"per-site occ (1 spin) = {occ_site:.4f}")
+    print(f"Guess: uniform, P_ii = {2.0*occ_site:.4f}, "
+          f"Panom_ii = {Panom[0,0]:.4f} on every site")
+else:
+    if _args.init == "core":
+        gamma_core = 2.0 * C[:, :nocc] @ C[:, :nocc].T
+        ref_label = "Core-guess"
+        ref_E = np.einsum('pq,qp->', h1e, gamma_core) + core_energy
+    else:
+        ref_label, ref_E = "RHF", mf.e_tot
+    print(f"{ref_label}: E = {ref_E:.8f} | nmo (sites) = {n} | "
+          f"gap = {eps[nocc]-eps[nocc-1]:.4f}")
 
-def _v2(mu):
-    xi = eps - mu
-    E = np.sqrt(xi**2 + Delta_guess**2)
-    return 0.5*(1.0 - xi/E)
+    # BCS ansatz on the guess orbitals (eps, C): every orbital gets a
+    # genuinely fractional occupation and a sizeable pairing-amplitude
+    # seed for an assumed constant gap Delta_guess = bandwidth -- see
+    # module docstring.
+    Delta_guess = eps.max() - eps.min()
 
-mu_guess = brentq(lambda m: 2.0*_v2(m).sum() - nelec, MU_LO, MU_HI, xtol=1e-12)
-v2 = _v2(mu_guess)
-xi = eps - mu_guess
-uv = 0.5*Delta_guess/np.sqrt(xi**2 + Delta_guess**2)
-P     = 2.0 * (C * v2) @ C.T
-Panom = (C * uv) @ C.T
-mu = mu_guess
-print(f"Guess: BCS ansatz, Delta_guess = {Delta_guess:.4f} (bandwidth) | "
-      f"mu_guess = {mu_guess:+.4f} | Occ range = [{v2.min():.4f},{v2.max():.4f}]")
+    def _v2(mu_):
+        xi = eps - mu_
+        E = np.sqrt(xi**2 + Delta_guess**2)
+        return 0.5*(1.0 - xi/E)
+
+    mu_guess = brentq(lambda m: 2.0*_v2(m).sum() - nelec, MU_LO, MU_HI, xtol=1e-12)
+    v2 = _v2(mu_guess)
+    xi = eps - mu_guess
+    uv = 0.5*Delta_guess/np.sqrt(xi**2 + Delta_guess**2)
+    P     = 2.0 * (C * v2) @ C.T
+    Panom = (C * uv) @ C.T
+    print(f"Guess: BCS ansatz, Delta_guess = {Delta_guess:.4f} (bandwidth) | "
+          f"mu_guess = {mu_guess:+.4f} | Occ range = [{v2.min():.4f},{v2.max():.4f}]")
 
 
 # ========================= diis (shared pattern) =============================

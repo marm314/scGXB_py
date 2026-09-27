@@ -164,14 +164,27 @@ warm-up and a trust-region fallback (reject a DIIS step that moves
 further than plain mixing would) layered on top for extra robustness.
 
 ```bash
-python3 rhfb.py [FCIDUMP_FILE] [--nelec N] [--init hf|core]
+python3 rhfb.py [FCIDUMP_FILE] [--nelec N] [--init hf|core|uniform]
 ```
 
-Same `FCIDUMP_FILE`/`--nelec`/`--init` semantics as `scgw_hubbard.py`
-(fractional/odd `nelec` supported the same way). No `--beta`: this is a
-`T=0` HFB loop — at each iteration, the `n` negative-energy quasiparticle
-states of the `2n x 2n` Bogoliubov matrix are filled exactly, not
-Fermi-smeared.
+Same `FCIDUMP_FILE`/`--nelec` semantics as `scgw_hubbard.py` (fractional/
+odd `nelec` supported the same way). No `--beta`: this is a `T=0` HFB
+loop — at each iteration, the `n` negative-energy quasiparticle states of
+the `2n x 2n` Bogoliubov matrix are filled exactly, not Fermi-smeared.
+`--init` has a third option here beyond `hf`/`core`: `uniform` skips
+diagonalization for the guess entirely and distributes `nelec`
+homogeneously over every site instead (same `P_ii`, same nonzero
+`Panom_ii` everywhere — a zero guess `Panom` would immediately hit the
+same `Delta=0` step-function problem described below) — a manifestly
+translationally-symmetric starting point, for fillings where the `hf`/
+`core` guess is itself already an arbitrary symmetry-broken choice.
+**Verified it does not, by itself, fix `nelec=16`** (below): a symmetric
+start doesn't prevent the *dynamics* from later breaking symmetry once
+real pairing develops (still 200 iterations, still oscillating between
+`-16.06` and `-19.10`) — the degeneracy lives in the lattice's own
+Hamiltonian at that filling, not in the guess, so it isn't a "fix" for
+that case, though it works correctly (and matches `hf`/`core` exactly)
+everywhere else tested.
 
 **Verified behavior** (see `examples/` below): for repulsive `U`, and for
 attractive `U` too weak to overcome the single-particle gap at a given
@@ -203,6 +216,23 @@ though the energy has long since settled to the right answer. This is a
 genuinely marginal/degenerate corner case, not a bug — not something
 this repo's examples exercise, since it isn't representative of normal
 use.
+
+**Integer `nelec=16` (exact half filling), repulsive `U`**: does *not*
+converge either, and unlike the fractional-filling case above, this is
+not (only) a harmless zero mode: `dConv` reaches machine precision
+(`~1e-15`) while the total energy keeps swinging by a factor of 5-7x in
+`EL(pairing)` right through iteration 200, with `||Panom||`'s *norm*
+frozen but its actual pattern still changing. That combination means the
+solver keeps hopping between multiple distinct, each-individually-self-
+consistent pairing solutions rather than settling on one — expected,
+given the massive 6-fold Fermi-level degeneracy at this exact filling
+already makes even plain RHF spontaneously break translational symmetry
+into an arbitrary CDW-like pattern for this lattice (see `scgw_hubbard.py`
+usage earlier in this project). A `uniform` starting guess (see `--init`
+above) does not fix this on its own — the degeneracy is in the
+Hamiltonian at this filling, not in the guess, so a symmetric start still
+lets the dynamics spontaneously break it once real pairing develops. Not
+resolved yet; flagged here rather than silently accepted.
 
 ## Examples
 
