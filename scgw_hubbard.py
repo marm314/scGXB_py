@@ -67,18 +67,27 @@ def parse_args():
                         "down).")
     p.add_argument("--beta", type=float, default=100.0,
                    help="inverse temperature, in units of 1/t (default: 100).")
-    p.add_argument("--init", choices=["hf", "core"], default="hf",
+    p.add_argument("--init", choices=["hf", "core", "cdw"], default="hf",
                    help="how to build the fixed single-particle basis "
                         "(eps, C) the scGW loop runs in: 'hf' (default) "
-                        "converges RHF first; 'core' just diagonalizes the "
+                        "converges RHF first, from PySCF's own default "
+                        "starting guess; 'core' just diagonalizes the "
                         "bare one-body (hopping) Hamiltonian, skipping RHF "
-                        "entirely. The self-consistency loop rebuilds the "
-                        "full mean field (dF) and self-energy from scratch "
-                        "either way, so both should converge to the same "
-                        "final scGW answer -- 'core' is mainly useful as a "
-                        "consistency check, or when RHF itself is hard to "
-                        "converge/ill-defined (e.g. a degenerate half-"
-                        "filled shell).")
+                        "entirely; 'cdw' converges RHF from an explicit "
+                        "staggered starting density (all electrons on the "
+                        "odd-numbered sites, none on the even ones), to "
+                        "reach a charge-density-wave symmetry-broken "
+                        "solution -- needed for the attractive Hubbard "
+                        "model once |U|>2t (per site, at half filling), "
+                        "where the uniform density is only a saddle point "
+                        "and PySCF's default guess converges to it (giving "
+                        "a much higher, wrong RHF energy) instead of "
+                        "sliding downhill to the true, lower CDW minimum. "
+                        "The self-consistency loop rebuilds the full mean "
+                        "field (dF) and self-energy from scratch regardless "
+                        "of --init, so all three should converge to the "
+                        "same final scGW answer PROVIDED the guess landed "
+                        "in the right basin to begin with.")
     return p.parse_args()
 
 _args = parse_args()
@@ -216,7 +225,7 @@ if nelec_guess != nelec:
 
 nmo, nocc = norb, nelec_guess // 2
 
-if _args.init == "hf":
+if _args.init in ("hf", "cdw"):
     mol = gto.M()
     mol.nelectron = nelec_guess
     mol.spin = ms2
@@ -227,10 +236,25 @@ if _args.init == "hf":
     mf.get_ovlp  = lambda *args: np.eye(norb)
     mf._eri      = ao2mo.restore(8, eri_ao, norb)
     mf.verbose = 0
-    mf.kernel()
+    if _args.init == "cdw":
+        # Staggered guess: all electrons on the odd-numbered (1-based)
+        # sites, none on the even ones -- breaks the site-symmetric guess
+        # PySCF would otherwise start from, so RHF can slide downhill into
+        # the true CDW minimum instead of getting stuck at the (for
+        # |U|>2t) higher-energy uniform saddle point.
+        odd_sites = np.arange(norb) % 2 == 0        # 0-based idx 0,2,4,... = 1-based sites 1,3,5,...
+        n_odd = int(odd_sites.sum())
+        if n_odd == 0 or nelec_guess % n_odd != 0:
+            raise ValueError(f"--init cdw needs nelec_guess ({nelec_guess}) to "
+                              f"divide evenly among the {n_odd} odd-numbered sites.")
+        dm0 = np.diag(np.where(odd_sites, nelec_guess / n_odd, 0.0))
+        mf.kernel(dm0=dm0)
+    else:
+        mf.kernel()
 
     C, eps = mf.mo_coeff, mf.mo_energy
-    ref_label, ref_E = "RHF", mf.e_tot
+    ref_label = "RHF" + (" (CDW-seeded)" if _args.init == "cdw" else "")
+    ref_E = mf.e_tot
 else:
     # bare core-Hamiltonian diagonalization, no RHF at all -- see --init help
     eps, C = np.linalg.eigh(h1e)

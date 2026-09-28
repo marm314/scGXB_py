@@ -1,95 +1,168 @@
 #!/usr/bin/env python
 
 """
-scgwb_hubbard.py -- self-consistent GW in the Nambu/Gorkov formalism (scGWB)
-for a Hubbard lattice Hamiltonian read from an FCIDUMP-like file, built as a
-literal, line-by-line Python translation of QuAcK's Fortran reference
-(src/GWiw/scGWB_AO_itau_iw.f90), NOT a reformulation:
+scgwb_hubbard.py -- fully self-consistent FINITE-TEMPERATURE GW in the
+Nambu/Gorkov formalism (scGWB) for a Hubbard lattice Hamiltonian read from
+an FCIDUMP-like file (see hubbard_fcidump.py).
 
-  * Same grids: reads the exact same real-frequency/imaginary-time
-    Gauss-Legendre quadrature files Fortran uses (wcoord/wweight,
-    tcoord/tweight, cost2w_weight, cosw2t_weight, sint2w_weight,
-    sinw2t_weight), from --grids-dir (default: fortran/grids/ next to this
-    script). This is a T=0 real-frequency-contour scheme, NOT the
-    finite-temperature IR/sparse-sampling approach some other scripts in
-    this project use.
-  * Full matrices: the bare interaction is the full (nBas^2 x nBas^2)
-    packed vMAT, no RI/eigendecomposition factorization.
-  * RHFB reference at T=0 (BCS-ansatz guess + DIIS-free damped SCF),
-    matching rhfb.py's own converged answer exactly.
-  * Two nested loops, matching the Fortran exactly: an OUTER loop that
-    rebuilds Sigma_c(iw) from G (no damping at that level, straight
-    replacement, matching "Sigma_c_w_ao=czero" then rebuilt each outer
-    iteration in the Fortran), and an INNER loop that relaxes the
-    mean-field (P, Panom) under the frozen Sigma_c(iw) via the same
-    "get_1rdm_scGXB"-style real-frequency density extraction
-    ( R = R_hfb + (1/pi) int_0^infty Re[G(iw)-G0(iw)] dw ), with a plain
-    damped mixing (the Fortran's own inner loop uses DIIS on R_ao; this
-    uses plain damping instead -- see the KNOWN ISSUE note below).
-  * sign_XoB multiplies BOTH the anomalous polarizability bubble (Ea) and
-    the anomalous self-energy blocks (Sigma_hh, Sigma_ee), matching the
-    Fortran's "sign_XoB*im*G_ao_itau(...)" placement in both Chi0 and
-    Sigma_c -- not just one of the two.
+This is the finite-temperature counterpart of the T=0 real-frequency-
+contour scGWB translated from QuAcK's Fortran (see
+scgwb_hubbard_fortran_grids.py, which keeps that T=0/Gauss-Legendre-grid
+version unchanged): same physics (full vMAT, no RI -- that comes later),
+same Nambu he/hh/ee/eh block structure and sign_XoB convention, but now
+built on IR/sparse-sampling Matsubara grids (sparse_ir), with Fermi-Dirac
+occupation instead of a sharp T=0 cutoff -- i.e. structured exactly like
+scgw_hubbard.py (finite-T scGW), generalized to the 2n x 2n Bogoliubov/
+Nambu space. See that file's docstring for the shared IR-basis/DIIS
+conventions; only what's genuinely different for the Nambu case is
+documented below.
 
-Chemical potential: scGWB_AO_itau_iw.f90 HAS a chem_pot bisection branch
-(fix_chem_pot_scGXB_bisec.f90), but every reference driver (main.f90,
-main_scgw.f90, main_fixedref.f90) sets chem_pot_scG=.false., so that
-branch is dead code in practice. The branch that actually runs instead
-just rescales R_ao by nElectrons/trace_1_rdm at FIXED chem_pot:
-  if(abs(trace_1_rdm-nElectrons)**2>thrs_N .and. .not.chem_pot_scG) &
-    R_ao = nElectrons*R_ao/trace_1_rdm
-This translation mirrors that exactly: mu is solved once during the RHFB
-reference stage and never touched again; Tr[P]=nelec is enforced every
-inner iteration by rescaling R_ao in place (see THRS_N below).
+Reference (fixed) Green's function G0: built from a single BCS-ansatz
+mean-field guess (F0, Delta0, mu0), diagonalized ONCE into 2n Bogoliubov
+quasiparticle branches (w_ref, W_ref) -- exactly as scgw_hubbard.py fixes
+its HF/core (eps, C) once and never rediagonalizes. The mean-field (F,
+Delta) and Sigma_c(iw) are then BOTH updated jointly every iteration
+(single self-consistency loop, joint DIIS), relative to that fixed
+reference, via a Woodbury-style Dyson solve done in the quasiparticle
+eigenbasis of the reference (where G0 is trivially diagonal) -- see
+solve_dyson(). The chemical potential mu is solved by brentq every
+iteration too (Tr[P]=nelec is a smooth function of mu at finite T, no
+Fortran-style rescaling trick is needed).
 
-Dependencies:  numpy only (no RI, no sparse_ir, no pyscf).
+R (Nambu generalized density): R_ao = R0_ao + dR, R0_ao = sum_k f(w_k)
+|k><k| over ALL 2n quasiparticle branches (Fermi-Dirac, reduces to the
+T=0 sharp cutoff -- fill only the n negative-energy branches -- as
+beta->infinity), dR = -dG_ao(tau=beta^-) from the IR-fitted correlated
+part of G. P = 2*R_ao[:n,:n], Panom = R_ao[:n,n:] (same convention as
+the T=0 file and rhfb.py).
+
+Chi0(tau_B)/Sigma_c(tau_F): the standard real-Matsubara generalization of
+the T=0 file's validated he/hh/ee/eh block pattern. Sigma_c's index
+pattern was checked directly against the T=0 file's validated pattern.
+Chi0's overall sign/prefactor was pinned down against an INDEPENDENT,
+convention-free reference: Mauricio's Hubbard-dimer notes (real-time,
+T=0 Gorkov formalism) give the exact closed-form static (omega->0)
+density-density polarizability for the s-wave-paired RHFB branch,
+P^(+)_ij(0) = -(t^2/(2*eps_qp^3)) * nu_i*nu_j, nu=(1,-1) -- both the
+T=0 Fortran-validated file AND this file's Chi0 (density-density block
+only; the rest is multiplied by zero in vMAT for a pure on-site Hubbard
+interaction, which has no cross-site two-body integrals, so it never
+matters for Wp/Sigma_c here) now match that closed form exactly:
+  Chi0[p+q*n,r+s*n](tau) = -2*{ G(tau)[q,s]*G(beta-tau)[r,p]
+                               + sign_XoB*G(tau)[q,n+s]*G(beta-tau)[n+r,p] }
+  Sigma_c_he[i,j](tau)     = -sum_kl G(tau)[k,l]      * Wc[k+i*n, j+l*n]
+  Sigma_c_hh[i,n+j](tau)   = -sign_XoB*sum_kl G(tau)[k,n+l] * Wc[k+i*n, l+j*n]
+  Sigma_c_ee[n+i,j](tau)   = -sign_XoB*sum_kl G(tau)[n+k,l] * Wc[i+k*n, j+l*n]
+  Sigma_c_eh[n+i,n+j](tau) = -sum_kl G(tau)[n+k,n+l] * Wc[i+k*n, l+j*n]
+with Wc = Wp - v (correlation-only screened interaction, matching
+scgw_hubbard.py's convention -- the bare-v exchange is already in the
+static/Fock energy, so subtracting it here avoids double-counting it in
+Sigma_c/Ec).
+
+Galitskii-Migdal energy: same IR-coefficient-space trick as
+scgw_hubbard.py (Ec = -sum_l par_l Tr[cS_l . cG_l]), restricted to the
+Nambu "first n rows of Sigma_c times first n columns of G" trace (the
+same restriction validated in the T=0 file).
+
+KNOWN LIMITATION #1: not yet cross-checked against a compiled finite-T
+Fortran reference (unlike the T=0 file, which was validated bit-for-bit
+against QuAcK's scGWB_AO_itau_iw.f90). The formulas above were derived
+and cross-checked as described, and Tr[P]=nelec conservation + the
+beta->large-value limit (should approach the T=0 file's converged
+answer) are reasonable internal sanity checks to run before trusting
+production numbers from this file.
+
+KNOWN LIMITATION #2 (root-caused, NOT fixed here): Chi0(tau_B) is fit
+with sparse_ir's BOSONIC basis/sampling (stB.fit/swB.evaluate), which
+only represents functions that are EVEN under tau -> beta-tau. The bare
+(non-RI) Chi0[(p,q),(r,s)](tau) built directly in the site-pair basis is
+only guaranteed that symmetry for the DIAGONAL (density-density, p=q
+and r=s) elements; for genuinely off-diagonal ("bond", p!=q or r!=s)
+elements it instead satisfies the DIFFERENT relation
+Chi0[(p,q),(r,s)](beta-tau) = Chi0[(s,r),(q,p)](tau) -- a relation
+between two DISTINCT matrix elements, not a symmetry of one element by
+itself. Those off-diagonal elements can have a genuine odd-under-
+tau->beta-tau component (verified numerically: it is exactly
+antisymmetric, not merely small), which stB.fit silently discards,
+giving an incorrectly-exact-zero result for them at every bosonic
+frequency, not just nu=0.
+  This is HARMLESS for the pure on-site Hubbard interaction used so far:
+vMAT there is nonzero ONLY at the fully-diagonal packed positions (no
+cross-site two-body integrals), so Wp/Sigma_c/Ec never touch the broken
+off-diagonal block anyway (verified: the diagonal block alone already
+reproduces both the T=0 Fortran-validated file AND an independent
+closed-form check -- Mauricio's Hubbard-dimer notes' static P^(+)_ij(0)
+formula for the s-wave-paired branch -- exactly).
+  It WOULD corrupt the physics for any Hamiltonian with nonzero cross-
+site two-body integrals. The likely fix: switch from the bare vMAT
+construction to the RI/auxiliary-index one scgw_hubbard.py uses,
+Pi_PQ(tau) = -2*Tr[B_P G(tau) B_Q G(beta-tau)]. For real symmetric
+B_P, B_Q, G(tau), a cyclic-trace argument gives
+Tr[B_P G(tau) B_Q G(beta-tau)] = Tr[B_P G(beta-tau) B_Q G(tau)]
+identically -- i.e. Pi_PQ(tau) = Pi_PQ(beta-tau) ALWAYS holds for the
+trace-based RI construction, regardless of whether B_P/B_Q have any
+"bond" (off-diagonal) character, unlike the bare pair-index element.
+This is not yet implemented or verified for the Nambu anomalous
+(hh/ee) term specifically (only argued for the normal/he-only trace
+above) -- that piece still needs checking before relying on it.
+
+Dependencies:  pip install pyscf sparse-ir
 """
 
 import argparse
-import os
 import re
 import numpy as np
+from scipy.optimize import brentq
+from pyscf import gto, scf, ao2mo
+import sparse_ir
 
 
-# ============================== CLI =========================================
+# =============================== parameters ================================
 def parse_args():
     p = argparse.ArgumentParser(
-        description="Literal T=0 real-frequency-contour scGWB (Nambu/Gorkov) "
-                    "for a lattice Hamiltonian read from an FCIDUMP-like file, "
-                    "translated directly from QuAcK's scGWB_AO_itau_iw.f90."
+        description="Finite-temperature scGWB (Nambu/Gorkov GW) for a "
+                    "lattice Hamiltonian read from an FCIDUMP-like file."
     )
     p.add_argument("fcidump", nargs="?", default="FCIDUMP",
                    help="FCIDUMP-like file to read (default: FCIDUMP).")
     p.add_argument("--nelec", type=float, default=None,
-                   help="target number of electrons (default: NELEC from the file).")
+                   help="target number of electrons (default: NELEC from "
+                        "the file).")
+    p.add_argument("--beta", type=float, default=100.0,
+                   help="inverse temperature, in units of 1/t (default: 100).")
+    p.add_argument("--init", choices=["hf", "core"], default="hf",
+                   help="how to build the guess orbitals (eps, C) the BCS "
+                        "ansatz seed is built from: 'hf' converges RHF "
+                        "first, 'core' just diagonalizes the bare one-body "
+                        "Hamiltonian.")
     p.add_argument("--sign-xob", dest="sign_xob", type=float, default=1.0,
                    help="sign multiplying the anomalous (hh/ee) bubble and "
-                        "self-energy blocks (default: +1.0, matches the "
-                        "working Fortran reference's change_sign_XoB=T).")
+                        "self-energy blocks (default: +1.0).")
     p.add_argument("--sigma", type=float, default=1.0,
-                   help="pairing-channel coupling (Delta built from the same "
-                        "bare interaction as J/K; default 1.0).")
-    p.add_argument("--grids-dir", default=None,
-                   help="directory with the Fortran grid files (default: "
-                        "fortran/grids next to this script).")
-    p.add_argument("--maxiter", type=int, default=60, help="outer iterations.")
-    p.add_argument("--inner-maxiter", type=int, default=300, help="inner iterations.")
-    p.add_argument("--inner-mix", type=float, default=0.5, help="inner-loop damping.")
+                   help="pairing-channel coupling (Delta built from the "
+                        "same bare interaction as J/K; default 1.0).")
+    p.add_argument("--maxiter", type=int, default=200, help="max iterations.")
     return p.parse_args()
 
 
 _args = parse_args()
-SIGN_XOB = _args.sign_xob
-SIGMA = _args.sigma
-HERE = os.path.dirname(os.path.abspath(__file__))
-GRIDS = _args.grids_dir or os.path.join(HERE, "fortran", "grids")
+FCIDUMP_FILE = _args.fcidump
+NELEC_TARGET = _args.nelec
+BETA      = _args.beta
+SIGN_XOB  = _args.sign_xob
+SIGMA     = _args.sigma
+IR_EPS    = 1e-8
+WMAX_FACT = 3.0
+MAXITER   = _args.maxiter
+MIX       = 0.4
+DIIS_MAX_HIST = 8
+DIIS_WARMUP   = 3
+E_TOL     = 1e-8
+S_TOL     = 1e-6
 
 
 # ======================== FCIDUMP-like file reader ==========================
 def read_fcidump(filename):
-    """i j k l Value, 1-based, with a minimal &FCI ... &END header -- this
-    project's own convention (see hubbard_fcidump.py), NOT the Fortran
-    codebase's own "Value i j k l, no header" convention."""
     header, body, in_header = {}, [], True
     with open(filename) as f:
         for raw in f:
@@ -127,11 +200,43 @@ def read_fcidump(filename):
     return norb, nelec, ms2, h1e, eri, core_energy
 
 
-norb, nelec_file, ms2, h1e, eri, core_energy = read_fcidump(_args.fcidump)
-nelec = _args.nelec if _args.nelec is not None else nelec_file
+def nearest_even(x):
+    lo = 2 * int(np.floor(x / 2.0))
+    hi = lo + 2
+    return lo if (x - lo) <= (hi - x) else hi
+
+
+# ================ 1. Lattice Hamiltonian and reference guess ================
+norb, nelec_file, ms2, h1e, eri, core_energy = read_fcidump(FCIDUMP_FILE)
+nelec = NELEC_TARGET if NELEC_TARGET is not None else nelec_file
 n, nn = norb, 2 * norb
 
-# ---- full (packed) interaction matrix, NO RI: vMAT[a+b*n, c+d*n] = (ab|cd) -
+nelec_guess = nearest_even(nelec)
+if (nelec_guess - ms2) % 2 != 0:
+    raise ValueError(f"nelec_guess={nelec_guess} inconsistent with MS2={ms2}.")
+
+nocc = nelec_guess // 2
+if _args.init == "hf":
+    mol = gto.M()
+    mol.nelectron = nelec_guess
+    mol.spin = ms2
+    mol.incore_anyway = True
+    mf = scf.RHF(mol)
+    mf.get_hcore = lambda *a: h1e
+    mf.get_ovlp = lambda *a: np.eye(n)
+    mf._eri = ao2mo.restore(8, eri, n)
+    mf.verbose = 0
+    mf.kernel()
+    eps0, C0 = mf.mo_energy, mf.mo_coeff
+    ref_label, ref_E = "RHF", mf.e_tot
+else:
+    eps0, C0 = np.linalg.eigh(h1e)
+    gamma_core = 2.0 * C0[:, :nocc] @ C0[:, :nocc].T
+    ref_label = "Core-guess"
+    ref_E = np.einsum('pq,qp->', h1e, gamma_core) + core_energy
+print(f"{ref_label}: E = {ref_E:.8f} | nmo (sites) = {n}")
+
+# ---- full (packed) interaction matrix, NO RI: vMAT[a+b*n,c+d*n]=(ab|cd) ----
 vMAT = np.zeros((n * n, n * n))
 for a in range(n):
     for b in range(n):
@@ -141,9 +246,7 @@ for a in range(n):
 
 
 def veff_full(dm):
-    """J[dm] - 1/2 K[dm], full vMAT contraction (no RI)."""
-    J = np.zeros((n, n))
-    K = np.zeros((n, n))
+    J = np.zeros((n, n)); K = np.zeros((n, n))
     for i in range(n):
         for j in range(n):
             for k in range(n):
@@ -173,299 +276,237 @@ def bogoliubov_matrix(F_, Delta_, mu_):
     return H
 
 
-# ============================ 1. RHFB reference (T=0) =======================
-from scipy.optimize import brentq
+def fermi(x):
+    return 0.5 * (1.0 - np.tanh(0.5 * BETA * x))
 
-eps0, C0 = np.linalg.eigh(h1e)
+
+# ============ 2. BCS-ansatz guess for (P, Panom), builds the FIXED ==========
+# ============    reference w_ref, W_ref (never rediagonalized again) ========
 Delta_guess = eps0.max() - eps0.min()
-mu_lo, mu_hi = -20.0, 20.0
+mu_lo, mu_hi = eps0.min() - 2.0, eps0.max() + 2.0
 
 
-def v2_of_mu(mu_):
+def _v2(mu_):
     xi = eps0 - mu_
     E = np.sqrt(xi**2 + Delta_guess**2)
     return 0.5 * (1 - xi / E)
 
 
-mu_g = brentq(lambda m: 2 * v2_of_mu(m).sum() - nelec, mu_lo, mu_hi)
-v2 = v2_of_mu(mu_g)
+mu_g = brentq(lambda m: 2 * _v2(m).sum() - nelec, mu_lo, mu_hi)
+v2 = _v2(mu_g)
 xi = eps0 - mu_g
 uv = 0.5 * Delta_guess / np.sqrt(xi**2 + Delta_guess**2)
-P = 2 * (C0 * v2) @ C0.T
-Panom = (C0 * uv) @ C0.T
+P0 = 2 * (C0 * v2) @ C0.T
+Panom0 = (C0 * uv) @ C0.T
+F0 = h1e + veff_full(P0)
+Delta0 = pairing_delta_full(Panom0)
 
-
-def trace_R11(mu_, F_, Delta_):
-    w_, W_ = np.linalg.eigh(bogoliubov_matrix(F_, Delta_, mu_))
-    return 2.0 * (W_[:, :n] @ W_[:, :n].T)[:n, :n].trace()
-
-
-F = h1e + veff_full(P)
-Delta = pairing_delta_full(Panom)
-for _it in range(300):
-    F_raw, Delta_raw = h1e + veff_full(P), pairing_delta_full(Panom)
-    mu = brentq(lambda m: trace_R11(m, F_raw, Delta_raw) - nelec, mu_lo, mu_hi, xtol=1e-13)
-    H = bogoliubov_matrix(F_raw, Delta_raw, mu)
-    w, W = np.linalg.eigh(H)
-    R = W[:, :n] @ W[:, :n].T
-    Pnew, Panomnew = 2 * R[:n, :n], R[:n, n:]
-    F = 0.6 * F + 0.4 * (h1e + veff_full(Pnew))
-    Delta = 0.6 * Delta + 0.4 * pairing_delta_full(Panomnew)
-    if np.max(np.abs(Pnew - P)) < 1e-13 and np.max(np.abs(Panomnew - Panom)) < 1e-13:
-        P, Panom = Pnew, Panomnew
-        break
-    P, Panom = Pnew, Panomnew
-
-F_ref = h1e + veff_full(P)
-Delta_ref = pairing_delta_full(Panom)
-E_rhfb = (np.einsum('pq,qp->', h1e, P) + 0.5 * np.einsum('pq,qp->', veff_full(P), P)
-          + np.einsum('pq,qp->', Panom, Delta_ref) + core_energy)
-print(f"RHFB reference: E = {E_rhfb:.10f}  mu = {mu:.10f}  nmo (sites) = {n}")
-
-H_ref = bogoliubov_matrix(F_ref, Delta_ref, mu)
+H_ref = bogoliubov_matrix(F0, Delta0, mu_g)
 w_ref, W_ref = np.linalg.eigh(H_ref)
-
-
-# ================= 2. Fortran's own real-frequency/imag-time grids ==========
-def _read_vec(path):
-    with open(path) as f:
-        m = int(f.readline())
-        return np.array([float(f.readline()) for _ in range(m)])
-
-
-def _read_mat(path, nr, nc):
-    with open(path) as f:
-        mm = int(f.readline())
-        vals = np.array([float(f.readline()) for _ in range(mm)])
-    return vals.reshape(nr, nc)
-
-
-nfreqs = ntimes = 30
-tcoord = _read_vec(os.path.join(GRIDS, "tcoord.txt"))
-tweight = _read_vec(os.path.join(GRIDS, "tweight.txt"))
-wcoord = _read_vec(os.path.join(GRIDS, "wcoord.txt"))
-wweight = _read_vec(os.path.join(GRIDS, "wweight.txt"))
-cost2w = _read_mat(os.path.join(GRIDS, "cost2w_weight.txt"), nfreqs, ntimes)   # [ifreq,itau]
-cosw2t = _read_mat(os.path.join(GRIDS, "cosw2t_weight.txt"), ntimes, nfreqs)   # [itau,ifreq]
-sint2w = _read_mat(os.path.join(GRIDS, "sint2w_weight.txt"), nfreqs, ntimes)
-sinw2t = _read_mat(os.path.join(GRIDS, "sinw2t_weight.txt"), ntimes, nfreqs)
-
-
-# ==================== 3. reference (Go) spectral functions ==================
-# Literal translation of G_AO_RHFB_w.f90 / G_AO_RHFB_itau.f90: NOT a naive
-# single-formula sum over the full 2n eigenvectors. Fortran builds each of
-# the 4 Nambu blocks (he/hh/ee/eh) from the U/V Bogoliubov sub-blocks
-# restricted to the NEGATIVE-branch quasiparticle columns only (U=top-AO
-# rows, V=bottom/anomalous-AO rows), with block-dependent (U,U)/(U,V)/(V,U)/
-# (V,V) pairings and explicit "im" prefactors -- see Mat1..Mat4 assignment
-# at each call site in scGWB_AO_itau_iw.f90 (lines 304-343). Verified to
-# reproduce Fortran's G_ao_itau_hfb(tau=tcoord(1)) bit-for-bit.
-idx_neg = np.where(w_ref < 0)[0]
-assert len(idx_neg) == n, "expected exactly n negative-branch quasiparticles"
-U_qp = W_ref[:n, idx_neg]
-V_qp = W_ref[n:, idx_neg]
-w_neg = w_ref[idx_neg]
-
-
-def _block4(he, hh, ee, eh):
-    M = np.zeros((nn, nn), dtype=complex)
-    M[:n, :n] = he
-    M[:n, n:] = hh
-    M[n:, :n] = ee
-    M[n:, n:] = eh
-    return M
-
-
-def Go_iw(iw):
-    he = sum(np.outer(U_qp[:, k], U_qp[:, k]) / (iw - w_neg[k])
-             + np.outer(V_qp[:, k], V_qp[:, k]) / (iw + w_neg[k]) for k in range(n))
-    hh = sum(np.outer(U_qp[:, k], V_qp[:, k]) / (iw - w_neg[k])
-             - np.outer(V_qp[:, k], U_qp[:, k]) / (iw + w_neg[k]) for k in range(n))
-    ee = sum(np.outer(V_qp[:, k], U_qp[:, k]) / (iw - w_neg[k])
-             - np.outer(U_qp[:, k], V_qp[:, k]) / (iw + w_neg[k]) for k in range(n))
-    eh = sum(np.outer(V_qp[:, k], V_qp[:, k]) / (iw - w_neg[k])
-             + np.outer(U_qp[:, k], U_qp[:, k]) / (iw + w_neg[k]) for k in range(n))
-    return _block4(he, hh, ee, eh)
-
-
-def Go_tau_pos_fn(t):
-    """G0(tau), tau>0 branch of G_AO_RHFB_itau.f90."""
-    he = sum(1j * np.exp(w_neg[k] * t) * np.outer(U_qp[:, k], U_qp[:, k]) for k in range(n))
-    hh = sum(1j * np.exp(w_neg[k] * t) * np.outer(U_qp[:, k], V_qp[:, k]) for k in range(n))
-    ee = sum(1j * np.exp(w_neg[k] * t) * np.outer(V_qp[:, k], U_qp[:, k]) for k in range(n))
-    eh = sum(1j * np.exp(w_neg[k] * t) * np.outer(V_qp[:, k], V_qp[:, k]) for k in range(n))
-    return _block4(he, hh, ee, eh)
-
-
-def Go_tau_neg_fn(t):
-    """G0(-t), t>0: tau<0 branch of G_AO_RHFB_itau.f90, called with tau=-t."""
-    he = sum(-1j * np.exp(w_neg[k] * t) * np.outer(V_qp[:, k], V_qp[:, k]) for k in range(n))
-    hh = sum(1j * np.exp(w_neg[k] * t) * np.outer(V_qp[:, k], U_qp[:, k]) for k in range(n))
-    ee = sum(1j * np.exp(w_neg[k] * t) * np.outer(U_qp[:, k], V_qp[:, k]) for k in range(n))
-    eh = sum(-1j * np.exp(w_neg[k] * t) * np.outer(U_qp[:, k], U_qp[:, k]) for k in range(n))
-    return _block4(he, hh, ee, eh)
-
-
-Go_iw_all = np.array([Go_iw(1j * w) for w in wcoord])
-Go_tau_pos = np.array([Go_tau_pos_fn(t) for t in tcoord])
-Go_tau_neg = np.array([Go_tau_neg_fn(t) for t in tcoord])
-R_hfb = np.einsum('k,Pk,Qk->PQ', (w_ref < 0).astype(float), W_ref, W_ref)
+print(f"BCS guess: Delta_guess = {Delta_guess:.4f} | mu_guess = {mu_g:+.4f} | "
+      f"quasiparticle spread = [{w_ref.min():.4f}, {w_ref.max():.4f}]")
 
 Sz = np.diag([1.0] * n + [-1.0] * n)
-Sfull = np.eye(nn)
 
 
-# ========================= 4. self-consistency loop =========================
-MAXITER = _args.maxiter
-INNER_MAXITER = _args.inner_maxiter
-INNER_MIX = _args.inner_mix
+# ================= 3. IR bases and sparse sampling grids ===================
+wmax = WMAX_FACT * (w_ref.max() - w_ref.min())
+bset = sparse_ir.FiniteTempBasisSet(BETA, wmax, eps=IR_EPS)
+bF, bB = bset.basis_f, bset.basis_b
+stF, swF = bset.smpl_tau_f, bset.smpl_wn_f
+stB, swB = bset.smpl_tau_b, bset.smpl_wn_b
+tauF, tauB = stF.sampling_points, stB.sampling_points
+iwF = 1j * np.pi * swF.sampling_points / BETA
+UF_tauF = bF.u(tauF)
+UF_tauB = bF.u(tauB)
+UF_tauBr = bF.u(BETA - tauB)
+UF_beta = bF.u(np.array([BETA]))[:, 0]
+UB_tauF = bB.u(tauF)
+tt = BETA * np.array([0.17, 0.29, 0.41])
+num, den = bF.u(BETA - tt), bF.u(tt)
+par = np.array([np.round(num[l, np.argmax(abs(den[l]))] / den[l, np.argmax(abs(den[l]))])
+               for l in range(bF.size)])
+assert np.all(np.abs(par) == 1.0)
+print(f"IR:  Lambda = {BETA*wmax:.0f} | L_F = {bF.size} | L_B = {bB.size}")
 
-def build_R(mu_, H_ao_hfb_, Sigma_c_w_):
-    R_ao = np.zeros((nn, nn))
-    DeltaG_iw = np.empty((nfreqs, nn, nn), dtype=complex)
-    for ifreq in range(nfreqs):
-        Ginv = 1j * wcoord[ifreq] * Sfull + mu_ * Sz - H_ao_hfb_ - Sigma_c_w_[ifreq]
-        G = np.linalg.inv(Ginv)
-        dG = G - Go_iw_all[ifreq]
-        DeltaG_iw[ifreq] = dG
-        R_ao += wweight[ifreq] * dG.real
-    R_ao = R_ao / np.pi + R_hfb
-    return R_ao, DeltaG_iw
+
+# ========================= 4. building blocks ==============================
+def g0_tau(w, tau):
+    """Diagonal (quasiparticle-basis) reference G0(tau) = -[1-f(w)] e^{-w tau},
+    tau in [0,beta], stable for either sign of w -- same trick as
+    scgw_hubbard.py's g_hf_tau."""
+    t = np.asarray(tau)[:, None]
+    return -np.exp(-w * t - np.logaddexp(0.0, -BETA * w))
 
 
-# Fortran's reference drivers (main.f90, main_scgw.f90, main_fixedref.f90)
-# all set chem_pot_scG=.false. -- the chem_pot bisection branch in
-# scGWB_AO_itau_iw.f90 (fix_chem_pot_scGXB_bisec, lines 656-658) is never
-# actually taken. The active branch (lines 660-661) instead just RESCALES
-# R_ao by nElectrons/trace_1_rdm, at fixed chem_pot:
-#   if(abs(trace_1_rdm-nElectrons)**2d0>thrs_N .and. .not.chem_pot_scG) &
-#     R_ao=nElectrons*R_ao/trace_1_rdm
-# Fortran's internal nElectrons is nint(0.5*Tr[P_in.S]) ("1 spin channel"),
-# and trace_1_rdm=Tr[R_ao_11] (no factor 2) -- both exactly half of this
-# file's nelec/Tr[P] convention, so the scalar ratio nElectrons/trace_1_rdm
-# equals nelec/Tr[P] here. mu is NEVER touched once RHFB is done.
-THRS_N = 1e-10
+def G0_ao_tau(tau):
+    """Full 2n x 2n Nambu reference G0(tau), AO/site basis."""
+    gk = g0_tau(w_ref, tau)                              # (ntau, nn)
+    return np.einsum('tk,Pk,Qk->tPQ', gk, W_ref, W_ref)
 
-P, Panom = 2.0 * R_hfb[:n, :n], R_hfb[:n, n:]
-Sigma_c_w = np.zeros((nfreqs, nn, nn), dtype=complex)
-E_old = None
+
+f_ref = fermi(w_ref)
+R0_ao = np.einsum('k,Pk,Qk->PQ', f_ref, W_ref, W_ref)     # fixed reference R
+
+
+def solve_dyson(mu, F_cur, Delta_cur, Sigma_c_iw):
+    """dG(iw) on the fermionic sampling frequencies, via a Woodbury-style
+    Dyson update done in the FIXED quasiparticle eigenbasis of H_ref (where
+    G0 is diagonal) -- generalizes scgw_hubbard.py's solve_dyson to the
+    2n x 2n Nambu space. mu enters only through dH (it does not act as a
+    uniform shift of w_ref here, since mu couples via -mu*Sz, which does
+    NOT commute with H_ref once there is pairing) -- the Woodbury solve is
+    still exact, not an approximation, for any mu."""
+    H_cur = bogoliubov_matrix(F_cur, Delta_cur, mu)
+    dH_ao = H_cur - H_ref
+    dH_qp = W_ref.T @ dH_ao @ W_ref
+    Sc_qp = np.einsum('pi,fpq,qj->fij', W_ref, Sigma_c_iw, W_ref)
+    g0 = 1.0 / (iwF[:, None] - w_ref[None, :])            # (nw, nn)
+    dG_qp = np.empty((len(iwF), nn, nn), complex)
+    I = np.eye(nn)
+    for k in range(len(iwF)):
+        M = dH_qp + Sc_qp[k]
+        G0M = g0[k][:, None] * M
+        dG_qp[k] = np.linalg.solve(I - G0M, G0M * g0[k][None, :])
+    return np.einsum('pi,fij,qj->fpq', W_ref, dG_qp, W_ref)
+
+
+def dG_coeffs_and_dR(dG_iw):
+    cF = swF.fit(dG_iw, axis=0).real
+    dR = -1.0 * np.einsum('l,lpq->pq', UF_beta, cF)
+    return cF, dR
+
+
+def nelec_of_mu(mu, F_cur, Delta_cur, Sigma_c_iw):
+    _, dR = dG_coeffs_and_dR(solve_dyson(mu, F_cur, Delta_cur, Sigma_c_iw))
+    return 2.0 * (R0_ao + dR)[:n, :n].trace()
+
+
+def diis_step(hist_vecs, hist_errs, current, raw, mix=MIX, max_hist=DIIS_MAX_HIST):
+    err = raw - current
+    hist_vecs.append(raw.copy())
+    hist_errs.append(err.copy())
+    if len(hist_vecs) > max_hist:
+        hist_vecs.pop(0); hist_errs.pop(0)
+    m = len(hist_vecs)
+    if m < 2:
+        return (1 - mix) * current + mix * raw
+    Bm = np.empty((m + 1, m + 1))
+    for i in range(m):
+        for j in range(m):
+            Bm[i, j] = np.dot(hist_errs[i], hist_errs[j])
+    Bm[:m, m] = -1.0; Bm[m, :m] = -1.0; Bm[m, m] = 0.0
+    rhs = np.zeros(m + 1); rhs[m] = -1.0
+    try:
+        c = np.linalg.solve(Bm, rhs)[:m]
+    except np.linalg.LinAlgError:
+        return (1 - mix) * current + mix * raw
+    return sum(c[i] * hist_vecs[i] for i in range(m))
+
+
+# ========================= 5. self-consistency loop ========================
+F, Delta = F0.copy(), Delta0.copy()
+Sigma_c_iw = np.zeros((len(iwF), nn, nn), complex)
+diis_hist_vecs, diis_hist_errs = [], []
+E_old = ref_E
+idx = np.arange(nn)
 
 for it in range(1, MAXITER + 1):
-    # ---- INNER: relax (P, Panom) under the frozen Sigma_c(iw) -------------
-    for it_hfb in range(1, INNER_MAXITER + 1):
-        F = h1e + veff_full(P)
-        Delta = pairing_delta_full(Panom)
-        H_ao_hfb = bogoliubov_matrix(F, Delta, 0.0)
+    # ---- chemical potential: Tr[P] = nelec (smooth at finite T) -----------
+    mu = brentq(lambda m: nelec_of_mu(m, F, Delta, Sigma_c_iw) - nelec,
+                mu_lo, mu_hi, xtol=1e-11)
+    dG_iw = solve_dyson(mu, F, Delta, Sigma_c_iw)
+    cF, dR = dG_coeffs_and_dR(dG_iw)
+    R_ao = R0_ao + dR
+    P, Panom = 2.0 * R_ao[:n, :n], R_ao[:n, n:]
 
-        R_ao, DeltaG_iw = build_R(mu, H_ao_hfb, Sigma_c_w)
-        trP = 2.0 * R_ao[:n, :n].trace()
-        if abs(trP - nelec) ** 2 > THRS_N:
-            R_ao = R_ao * (nelec / trP)
+    # ---- static (Hartree + exchange + pairing) raw update -----------------
+    F_raw = h1e + veff_full(P)
+    Delta_raw = pairing_delta_full(Panom)
 
-        Pnew, Panomnew = 2 * R_ao[:n, :n], R_ao[:n, n:]
-        d = max(np.max(np.abs(Pnew - P)), np.max(np.abs(Panomnew - Panom)))
-        P = (1 - INNER_MIX) * P + INNER_MIX * Pnew
-        Panom = (1 - INNER_MIX) * Panom + INNER_MIX * Panomnew
-        if d < 1e-11:
-            break
+    # ---- G on the tau grids: G = G0 + dG -----------------------------------
+    GtF = np.einsum('lt,lpq->tpq', UF_tauF, cF); GtF += G0_ao_tau(tauF)
+    GtB = np.einsum('lt,lpq->tpq', UF_tauB, cF); GtB += G0_ao_tau(tauB)
+    GtBr = np.einsum('lt,lpq->tpq', UF_tauBr, cF); GtBr += G0_ao_tau(BETA - tauB)
 
-    # ---- G(tau) = DeltaG(tau) + Go(tau) ------------------------------------
-    Gt_pos = 1j * (np.einsum('ti,i...->t...', cosw2t, DeltaG_iw.real)
-                   - np.einsum('ti,i...->t...', sinw2t, DeltaG_iw.imag)) + Go_tau_pos
-    Gt_neg = 1j * (np.einsum('ti,i...->t...', cosw2t, DeltaG_iw.real)
-                   + np.einsum('ti,i...->t...', sinw2t, DeltaG_iw.imag)) + Go_tau_neg
+    # ---- Chi0(tau_B): Nambu he/hh/ee/eh polarizability bubble --------------
+    Chi0_t = np.zeros((len(tauB), n * n, n * n))
+    for k in range(len(tauB)):
+        Gt, Gb = GtB[k], GtBr[k]
+        for p in range(n):
+            for q in range(n):
+                for r in range(n):
+                    for s in range(n):
+                        val = Gt[q, s] * Gb[r, p] + SIGN_XOB * Gt[q, n + s] * Gb[n + r, p]
+                        Chi0_t[k, p + q * n, r + s * n] += -2.0 * val
+    Chi0_iv = swB.evaluate(stB.fit(Chi0_t, axis=0), axis=0).real
 
-    # ---- Chi0(tau): G_he(t)G_he(-t) + sign_XoB*G_hh(t)G_ee(-t) --------------
-    Chi0_t = np.zeros((ntimes, n * n, n * n), dtype=complex)
-    for it2 in range(ntimes):
-        Gp, Gm = Gt_pos[it2], Gt_neg[it2]
+    # ---- screened interaction: Wp = v(1-Chi0.v)^-1 Chi0 v + v, full vMAT --
+    Wc_iv = np.empty_like(Chi0_iv)
+    Iaux = np.eye(n * n)
+    for k in range(Chi0_iv.shape[0]):
+        A = Iaux - Chi0_iv[k] @ vMAT
+        try:
+            X = np.linalg.solve(A, Chi0_iv[k] @ vMAT)
+        except np.linalg.LinAlgError:
+            raise RuntimeError(
+                "(1 - Chi0.v) is singular at a bosonic Matsubara point: a "
+                "pairing/CDW-type RPA instability was hit."
+            )
+        Wc_iv[k] = vMAT @ X                                  # Wc = Wp - v
+    Wc_tF = np.einsum('lt,lPQ->tPQ', UB_tauF, swB.fit(Wc_iv, axis=0).real)
+
+    # ---- Sigma_c(tau_F): he/hh/ee/eh blocks, Sigma_c = -G.Wc --------------
+    Sc_t = np.zeros((len(tauF), nn, nn))
+    for k in range(len(tauF)):
+        Gt, Wc = GtF[k], Wc_tF[k]
         for i in range(n):
-            o_i = n + i
             for j in range(n):
-                o_j = n + j
-                for k in range(n):
-                    o_k = n + k
+                for kk in range(n):
                     for l in range(n):
-                        o_l = n + l
-                        val = Gp[i, j] * Gm[k, l] + SIGN_XOB * Gp[i, o_j] * Gm[o_k, l]
-                        Chi0_t[it2, l + i * n, k + j * n] += val
-    Chi0_t = -2j * Chi0_t
-    Chi0_iw = np.einsum('fi,i...->f...', -1j * cost2w, Chi0_t).real
+                        Sc_t[k, i, j] -= Gt[kk, l] * Wc[kk + i * n, j + l * n]
+                        Sc_t[k, i, n + j] -= SIGN_XOB * Gt[kk, n + l] * Wc[kk + i * n, l + j * n]
+                        Sc_t[k, n + i, j] -= SIGN_XOB * Gt[n + kk, l] * Wc[i + kk * n, j + l * n]
+                        Sc_t[k, n + i, n + j] -= Gt[n + kk, n + l] * Wc[i + kk * n, l + j * n]
+    cS = stF.fit(Sc_t, axis=0)
+    Sigma_c_iw_new = swF.evaluate(cS, axis=0)
+    dS = np.max(np.abs(Sigma_c_iw_new - Sigma_c_iw))
 
-    # ---- Wp(iw) = v(1-Chi0.v)^-1 Chi0 v, full vMAT (no RI) ------------------
-    # EcGM (the iw-domain RPA-trace correlation energy) is accumulated HERE,
-    # in lockstep with the Fortran source (lines 434-449 of
-    # scGWB_AO_itau_iw.f90) -- this is the quantity that feeds the reported
-    # total energy (Ehfbl+EcGM+ENuc), NOT the tau-domain Sigma_c.G trace
-    # (which the Fortran computes separately as a diagnostic "EcGM2" and
-    # never uses for the reported energy).
-    Wp_iw = np.empty((nfreqs, n * n, n * n))
-    EcGM = 0.0
-    for f_ in range(nfreqs):
-        M = -Chi0_iw[f_] @ vMAT
-        trace1 = np.trace(M)
-        M = M + np.eye(n * n)
-        M = np.linalg.inv(M)
-        M = M @ Chi0_iw[f_]
-        M = M @ vMAT
-        trace2 = np.trace(M)
-        EcGM += -wweight[f_] * (trace2 + trace1) / (2.0 * np.pi)
-        Wp_iw[f_] = vMAT @ M
-    Wp_t = np.einsum('ti,i...->t...', cosw2t, Wp_iw)
+    # ---- joint DIIS extrapolation of (F, Delta, Sigma_c_iw) ----------------
+    n1, n2, n3 = F.size, Delta.size, Sigma_c_iw.size
+    current_vec = np.concatenate([F.ravel(), Delta.ravel(),
+                                   Sigma_c_iw.real.ravel(), Sigma_c_iw.imag.ravel()])
+    raw_vec = np.concatenate([F_raw.ravel(), Delta_raw.ravel(),
+                               Sigma_c_iw_new.real.ravel(), Sigma_c_iw_new.imag.ravel()])
+    if it <= DIIS_WARMUP:
+        new_vec = (1 - MIX) * current_vec + MIX * raw_vec
+    else:
+        new_vec = diis_step(diis_hist_vecs, diis_hist_errs, current_vec, raw_vec)
+    F = new_vec[:n1].reshape(F.shape)
+    Delta = new_vec[n1:n1 + n2].reshape(Delta.shape)
+    Sigma_c_iw = (new_vec[n1 + n2:n1 + n2 + n3]
+                  + 1j * new_vec[n1 + n2 + n3:]).reshape(Sigma_c_iw.shape)
 
-    # ---- Sigma_c(tau): he, hh, ee, eh blocks --------------------------------
-    Sc_plus = np.zeros((ntimes, nn, nn), dtype=complex)
-    Sc_minus = np.zeros((ntimes, nn, nn), dtype=complex)
-    for it2 in range(ntimes):
-        Gp, Gm = Gt_pos[it2], Gt_neg[it2]
-        Wp = Wp_t[it2]
-        for i in range(n):
-            o_i = n + i
-            for j in range(n):
-                o_j = n + j
-                for k in range(n):
-                    o_k = n + k
-                    for l in range(n):
-                        o_l = n + l
-                        Sc_plus[it2, i, j] += 1j * Gp[k, l] * 1j * Wp[k + i * n, j + l * n]
-                        Sc_minus[it2, i, j] += 1j * Gm[k, l] * 1j * Wp[k + i * n, j + l * n]
-                        Sc_plus[it2, i, o_j] += SIGN_XOB * 1j * Gp[k, o_l] * 1j * Wp[k + i * n, l + j * n]
-                        Sc_minus[it2, i, o_j] += SIGN_XOB * 1j * Gm[k, o_l] * 1j * Wp[k + i * n, l + j * n]
-                        Sc_plus[it2, o_i, j] += SIGN_XOB * 1j * Gp[o_k, l] * 1j * Wp[i + k * n, j + l * n]
-                        Sc_minus[it2, o_i, j] += SIGN_XOB * 1j * Gm[o_k, l] * 1j * Wp[i + k * n, j + l * n]
-                        Sc_plus[it2, o_i, o_j] += 1j * Gp[o_k, o_l] * 1j * Wp[i + k * n, l + j * n]
-                        Sc_minus[it2, o_i, o_j] += 1j * Gm[o_k, o_l] * 1j * Wp[i + k * n, l + j * n]
+    # ---- Galitskii-Migdal energy (IR-coefficient trace trick) -------------
+    cG = stF.fit(GtF, axis=0)
+    Ec = -np.einsum('l,lpq,lqp->', par, cS[:, :n, :], cG[:, :, :n])
 
-    Sc_c = -1j * (Sc_plus + Sc_minus)
-    Sc_s = -1.0 * (Sc_plus - Sc_minus)
-    Sigma_c_w_new = (0.5 * np.einsum('fi,i...->f...', cost2w, Sc_c)
-                     + 0.5 * np.einsum('fi,i...->f...', sint2w, Sc_s))
-    dS = np.max(np.abs(Sigma_c_w_new - Sigma_c_w))
-    Sigma_c_w = Sigma_c_w_new  # plain, undamped -- matches the Fortran exactly
+    E_static = (np.einsum('pq,qp->', h1e, P) + 0.5 * np.einsum('pq,qp->', veff_full(P), P)
+                + np.einsum('pq,qp->', Panom, Delta_raw) + core_energy)
+    E_tot = E_static + Ec.real
 
-    Estatic = (np.einsum('pq,qp->', h1e, P) + 0.5 * np.einsum('pq,qp->', veff_full(P), P)
-               + np.einsum('pq,qp->', Panom, pairing_delta_full(Panom)) + core_energy)
-
-    # EcGM2: tau-domain Galitskii-Migdal trace, diagnostic only (Fortran
-    # prints this separately and does NOT use it for the reported energy).
-    EcGM2 = 0.0
-    for it2 in range(ntimes):
-        EcGM2 += tweight[it2] * np.trace(Sc_minus[it2, :n, :] @ Gt_pos[it2, :, :n]).real
-        EcGM2 += tweight[it2] * np.trace(Sc_plus[it2, :n, :] @ Gt_neg[it2, :, :n]).real
-    EcGM2 = -EcGM2
-
-    Etot = Estatic + EcGM
-    print(f"it {it:3d}  E = {Etot:.8f}  EcGM = {EcGM:.6f}  EcGM2(tau,diag) = {EcGM2:.6f}  "
-          f"Tr[P] = {np.trace(P):.6f}  ||Panom|| = {np.linalg.norm(Panom):.4e}  dS = {dS:.2e}")
-    if E_old is not None and abs(Etot - E_old) < 1e-8 and dS < 1e-6:
+    decay = np.max(np.abs(cF[-1])) / max(np.max(np.abs(cF[0])), 1e-300)
+    print(f"it {it:3d}  E = {E_tot:.8f}  Ec = {Ec.real:.6f}  mu = {mu:+.4f}  "
+          f"Tr[P] = {np.trace(P):.6f}  ||Panom|| = {np.linalg.norm(Panom):.4e}  "
+          f"|dSigma| = {dS:.2e}  IR-decay = {decay:.1e}")
+    if abs(E_tot - E_old) < E_TOL and dS < S_TOL:
         print("Converged.")
         break
-    E_old = Etot
+    E_old = E_tot
 
-print(f"\nscGWB total energy : {Etot:.8f}")
-print(f"RHFB total energy  : {E_rhfb:.8f}")
-print(f"EcGM (iw, used)    : {EcGM:.8f}")
-print(f"EcGM2 (tau, diag)  : {EcGM2:.8f}")
+print(f"\nscGWB total energy : {E_tot:.8f}")
+print(f"{ref_label} total energy  : {ref_E:.8f}")
+print(f"GM correlation     : {Ec.real:.8f}")
 print(f"Tr[P] (should be nelec={nelec}): {np.trace(P):.6f}")
 
 np.set_printoptions(precision=6, suppress=True, linewidth=200)
