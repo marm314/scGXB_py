@@ -108,6 +108,23 @@ DIIS_MAX_HIST = 8          # number of past (dF, Sigma_c) iterates DIIS keeps
 DIIS_WARMUP   = 3          # plain-mixed iterations before DIIS engages --
                            # extrapolating from too little/noisy early
                            # history can badly overshoot otherwise
+                           # KNOWN ISSUE: at low temperature (e.g. beta=200
+                           # on the attractive U=-9 dimer, examples/
+                           # run_scgw_hubbard_dimer_attractive_U9.py), DIIS
+                           # can settle into a genuine limit cycle (mu
+                           # oscillating with a ~6-iteration period,
+                           # |dSigma| stuck ~1e-3, never reaching S_TOL)
+                           # instead of converging. Confirmed NOT a
+                           # physical instability: forcing plain mixing
+                           # only (DIIS_WARMUP set huge) converges smoothly
+                           # and monotonically to the same energy DIIS
+                           # gives at higher temperature, just slower
+                           # (~150 iterations instead of ~10). Sharper
+                           # nelec(mu) at low T is the likely trigger, but
+                           # this hasn't been fixed -- e.g. rhfb.py's
+                           # DIIS_TRUST (reject a DIIS step that overshoots
+                           # the plain-mixing step) would be a natural fix
+                           # to try.
 E_TOL     = 1e-8
 S_TOL     = 1e-6           # keep S_TOL >~ 10*IR_EPS: the Sigma residual
                            # bottoms out at the IR/sparse-sampling accuracy
