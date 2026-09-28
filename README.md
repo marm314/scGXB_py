@@ -244,6 +244,53 @@ Hamiltonian at this filling, not in the guess, so a symmetric start still
 lets the dynamics spontaneously break it once real pairing develops. Not
 resolved yet; flagged here rather than silently accepted.
 
+## 5. Lattice scGWB (`scgwb_hubbard.py`)
+
+Finite-temperature scGW in the Nambu/Gorkov (Bogoliubov) formalism: the
+same IR/sparse-sampling machinery as `scgw_hubbard.py`, generalized to
+the `2n x 2n` Nambu space so it can represent pairing (`Panom`), starting
+from a BCS-ansatz guess instead of plain RHF. A separate file,
+`scgwb_hubbard_fortran_grids.py`, keeps a T=0 real-frequency-contour
+version translated bit-for-bit from a validated Fortran reference
+unchanged.
+
+**How it differs from `scgw_hubbard.py`:**
+
+| | `scgw_hubbard.py` (scGW) | `scgwb_hubbard.py` (scGWB) |
+|---|---|---|
+| Formalism | Normal-state GW | Nambu/Gorkov (Bogoliubov) GW |
+| Working space | `n x n` (site basis) | `2n x 2n` (he/hh/ee/eh blocks) |
+| Can represent pairing? | No (`Panom` doesn't exist) | Yes (`Panom`, anomalous density) |
+| Reference | RHF (`hf`/`core`/`cdw` guess) | BCS-ansatz RHFB |
+| Interaction | Signed RI (`ri_from_eri`) | Signed RI (same routine) |
+| `mu` treatment | Re-solved every iteration via `brentq` (`mu` shifts `eps` uniformly — cheap) | Re-solved every iteration via `brentq`, but through a Woodbury solve in the fixed quasiparticle eigenbasis (`mu` couples via `-mu*Sz`, which doesn't commute with a paired reference) |
+| Chi0/Sigma_c | Standard particle-hole bubble/self-energy | Same formulas plus anomalous (`hh`/`ee`) cross-terms, weighted by `sign_xob` |
+| `sign_xob` | N/A | Controls the anomalous-channel sign; default `-1` (the physically-derived `chi0`), but `+1` is needed for RPA stability on a paired reference |
+| `--restart` checkpoint | `gamma_ao` + `Sigma_c_ao` (site basis) | `P`, `Panom` + `Sigma_c` (site basis) |
+| Known instability | DIIS limit-cycle at low temperature (`beta=200` on the U=-9 dimer) — confirmed non-physical, plain mixing recovers it | RPA instability for `sign_xob=-1` on a paired reference — confirmed physical (predicted by the exact Hubbard-dimer analysis), not yet fixed by better numerics here |
+| Validated against | Fortran `scgw`-equivalent behavior (indirectly, via the CDW/paired duality below) | T=0 Fortran-translated `scgwb_hubbard_fortran_grids.py`, bit-for-bit |
+
+**CDW/paired duality**: for a half-filled attractive Hubbard system with
+the exact particle-hole/pseudospin SU(2) symmetry (e.g. the U=-9 dimer,
+see `examples/run_scgw_hubbard_dimer_attractive_U9.py` and
+`examples/run_scgwb_hubbard_dimer_attractive_U9.py`), the CDW mean-field
+solution (scGW) and the paired one (scGWB) are degenerate, and with
+`sign_xob=+1` that degeneracy survives at the correlated level too:
+`-9.22913892` (scGW) vs. `-9.22914030` (scGWB), matching to 5 significant
+figures.
+
+**`--restart FILE`** (both scripts): if `FILE` exists, warm-starts the
+self-consistency loop from it instead of cold-starting from the
+RHF/BCS-ansatz guess — e.g. run at `U=-2.0` with `--restart run.npz`,
+then run at `U=-2.1` with the *same* `--restart run.npz` to pick up
+where the first run left off. The density is saved/restored in the site
+(AO) basis, which stays fixed across a parameter scan (unlike the
+RHF/BCS eigenbasis, which shifts with `U`); `Sigma_c(iw)` is saved at its
+own Matsubara grid and linearly re-interpolated onto whatever grid the
+new run's `beta`/`wmax` produce. Regardless of whether it existed, `FILE`
+is overwritten at the end of the run with the current state, so a chain
+of runs at nearby parameter values can each feed the next.
+
 ## Examples
 
 `examples/` contains ready-to-run scripts for the same 4x4 (16-site) PBC
