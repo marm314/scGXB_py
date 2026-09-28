@@ -1,0 +1,1584 @@
+\documentclass[aps,prb,reprint,superscriptaddress]{revtex4-2}
+\usepackage{graphicx}
+\usepackage{latexsym}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{verbatim}
+\usepackage{url}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{txfonts}
+\usepackage{physics}
+\usepackage{siunitx}
+\usepackage{hyperref}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\hypersetup{
+    colorlinks,
+    linkcolor={red!50!black},
+    citecolor={red!70!black},
+    urlcolor={red!80!black}
+}
+\urlstyle{same}
+
+%\usepackage{mathrsfs}
+%\usepackage{bbm}
+%\usepackage{subfigure}
+%\usepackage{chemarr}
+
+
+\newcommand{\titou}[1]{\textcolor{red}{#1}}
+\newcommand{\marm}[1]{\textcolor{blue}{#1}}
+\newcommand{\johannes}[1]{\textcolor{green}{#1}}
+
+\newcommand{\PFL}[1]{\titou{(\underline{\bf PFL}: #1)}}
+\newcommand{\MRM}[1]{\marm{(\underline{\bf MRM}: #1)}}
+\newcommand{\JT}[1]{\johannes{(\underline{\bf JT}: #1)}}
+
+
+\newcommand{\T}[1]{#1^{\intercal}}
+\newcommand{\ERI}[2]{\braket{#1}{#2}}
+\newcommand{\dbERI}[2]{\mel{#1}{}{#2}}
+\newcommand{\ee}{\text{ee}}
+\newcommand{\eh}{\text{eh}}
+\newcommand{\he}{\text{he}}
+\newcommand{\hh}{\text{hh}}
+
+% matrices
+\newcommand{\bO}{\boldsymbol{0}}
+\newcommand{\bI}{\boldsymbol{1}}
+\newcommand{\bH}{\boldsymbol{H}}
+\newcommand{\bF}{\boldsymbol{F}}
+\newcommand{\bL}{\boldsymbol{L}}
+\newcommand{\bv}{\boldsymbol{v}}
+\newcommand{\bV}{\boldsymbol{V}}
+\newcommand{\bU}{\boldsymbol{U}}
+\newcommand{\bW}{\boldsymbol{W}}
+\newcommand{\bD}{\boldsymbol{D}}
+\newcommand{\bR}{\boldsymbol{R}}
+\newcommand{\bG}{\boldsymbol{G}}
+\newcommand{\br}{\boldsymbol{r}}
+\newcommand{\bx}{\boldsymbol{x}}
+\newcommand{\ba}{\boldsymbol{a}}
+\newcommand{\balpha}{\boldsymbol{\alpha}}
+\newcommand{\bkappa}{\boldsymbol{\kappa}}
+\newcommand{\bDelta}{\boldsymbol{\Delta}}
+\newcommand{\eps}{\epsilon}
+\newcommand{\beps}{\boldsymbol{\epsilon}}
+\newcommand{\bSig}{\boldsymbol{\Sigma}}
+\newcommand{\bchi}{\boldsymbol{\chi}}
+
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\hH}{\Hat{H}}
+\newcommand{\upar}{\uparrow}
+\newcommand{\dwar}{\downarrow}
+\newcommand{\HF}{\text{HF}}
+\newcommand{\HFB}{\text{HFB}}
+\newcommand{\BCS}{\text{BCS}}
+\newcommand{\GM}{\text{GM}}
+\newcommand{\RPA}{\text{RPA}}
+\newcommand{\ii}{\text{i}}
+
+\newcommand{\anh}[2]{{\hat{#1}^{\vphantom{\dagger}}}_{#2}}
+\newcommand{\cre}[2]{{\hat{#1}^{\dagger}}_{#2}}
+
+\newcommand{\anht}[2]{{\tilde{#1}^{\vphantom{\dagger}}}_{#2}}
+\newcommand{\cret}[2]{{\tilde{#1}^{\dagger}}_{#2}}
+
+
+\graphicspath{{./Figures/}{./}}
+
+\newcommand{\LCPQ}{Laboratoire de Chimie et Physique Quantiques (UMR 5626), Universit\'e de Toulouse, CNRS, Toulouse, France}
+\newcommand{\UnHam}{Department of Chemistry, University of Hamburg, 22761 Hamburg, Germany; The Hamburg Centre for Ultrafast Imaging (CUI), Hamburg 22761, Germany}
+
+
+\begin{document}
+
+\title{Bogoliubov self-consistent $GW$ and second-order Green's function methods for attractive fermionic interactions}
+
+\author{Mauricio Rodr{\'i}guez-Mayorga}
+	\email{marm3.14@gmail.com}
+	\affiliation{\LCPQ}
+
+\author{Johannes \surname{T\"olle}}
+        \email{johannes.toelle@uni-hamburg.de}
+        \affiliation{\UnHam}
+
+\author{Antoine \surname{Marie}}
+        \email{amarie@irsamc.ups-tlse.fr}
+        \affiliation{\LCPQ}
+
+\author{Pierre-Fran\c{c}ois Loos}
+	\email{loos@irsamc.ups-tlse.fr}
+	\affiliation{\LCPQ}
+
+\begin{abstract}
+Describing fermionic systems with attractive interactions, such as superconductors and nuclei, beyond mean-field theory is a central challenge. We evaluate the Bogoliubov fully self-consistent $GW$ (sc$GW$) and second-order Green's function (scGF2) methods, implemented with imaginary times and frequencies so that the self-energy can be readily \titou{replaced}. Benchmarking against exact full configuration interaction (FCI) results for small attractive Hubbard clusters, we find that Bogoliubov sc$GW$ performs poorly: it overestimates the correlation energy, with errors that grow rapidly with the attractive interaction strength. In contrast, Bogoliubov scGF2 remains accurate for stronger attractive interactions, pointing to the importance of exchange and \titou{ladder} contributions absent in $GW$. Its good cost-accuracy ratio makes it a promising route toward \textit{ab initio} studies of real superconductors.
+\bigskip
+\begin{center}
+	\boxed{\includegraphics[width=0.5\linewidth]{TOC_test}}
+\end{center}
+\bigskip
+\end{abstract}
+\maketitle
+
+%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+%%%%%%%%%%%%%%%%%%%%%%%
+
+Attractive interactions between fermions give rise to pairing, one of the most striking collective quantum phenomena in nature. 
+It underlies superconductivity, discovered in 1911 by H.~K.~Onnes~\cite{levelt2002fluids} and later extended to high-temperature materials~\cite{bednorz1986possible}, but also the pairing of nucleons in atomic nuclei, which manifests itself as an energy gap in the intrinsic excitation spectrum~\cite{bohr1958possible}, and the superfluidity of nuclear matter and neutron stars~\cite{dean2003pairing}. 
+Understanding and predicting the properties of such paired fermionic systems from first principles, therefore, remains a central objective of both electronic structure theory and nuclear many-body theory~\cite{bender2003self,hergert2020guided}.
+
+In 1957, Bardeen, Cooper, and Schrieffer (BCS) proposed a microscopic theory of conventional superconductivity~\cite{bardeen1957theory}, in which an effective attraction between electrons near the Fermi surface leads to correlated pairs (Cooper pairs) and to an energy gap in the excitation spectrum. 
+The same pairing mechanism applies to nucleons in nuclei~\cite{bohr1958possible,dean2003pairing}. 
+More generally, BCS-type pairing arises whenever an effective attraction between fermions overcomes the repulsive contributions near the Fermi surface. 
+In superconductors, this attraction is mediated by phonons and can be obtained, for example, from the electron-phonon Hamiltonian via a Fröhlich canonical transformation~\cite{kolley1990derivation}, whereas in nuclei it originates from the underlying nucleon-nucleon interaction~\cite{dean2003pairing}. 
+
+In accordance with BCS theory~\cite{bardeen1957theory}, including an attractive interaction between fermions, the wavefunction of the system can be approximated as a BCS state~\cite{bardeen1957theory,valatin1958comments}
+\begin{equation} \label{eq:bcs}
+     \ket{\Phi_{\BCS}} = \prod_p \qty( \frac{1+g_p \cre{a}{p_\upar}\cre{a}{p_\dwar} }{\sqrt{1+\abs*{g_p}^2}} ) \ket{0}
+\end{equation}
+where $\cre{a}{p_\upar}$ ($\anh{a}{p_\dwar}$) is the usual fermionic creation (annihilation) operators, $p_\upar$ and $p_\dwar$ refer to the spin-up and spin-down single-particle states related by time-reversal symmetry, $g_p$ is a normalization constant, and $\ket{0}$ corresponds to the (fermionic) vacuum state. 
+
+Introducing the fermionic Bogoliubov transformation~\cite{bogoliubov1958new} 
+\begin{equation} \label{eq:bogoliubov_trans}
+	\begin{pmatrix}
+		\anh{\balpha}{}  \\
+		\cre{\balpha}{}
+	\end{pmatrix} 
+	=
+	\begin{pmatrix}
+		\bU^\dagger & \bV^\dagger \\
+		\T{\bV} & \T{\bU}
+	\end{pmatrix} 
+	\cdot
+	\begin{pmatrix}
+		\anh{\ba}{}  \\
+		\cre{\ba}{}
+	\end{pmatrix} 
+	= \bW^\dagger \cdot
+	\begin{pmatrix}
+		\anh{\ba}{}  \\
+		\cre{\ba}{}
+	\end{pmatrix} 
+\end{equation}
+with $\bW$ being a unitary matrix (and the definition of $\bU$ and $\bV$ given in Sec.~\ref{subsec:hfb}), one can define a new set of fermionic operators $\anh{\balpha}{}$ ($\cre{\balpha}{}$) representing the annihilation (creation) of some fermionic quasiparticles formed as a combination of particles and holes of opposite spin~\cite{ring2004nuclear,valatin1958comments}. 
+
+Expressing in terms of Bogoliubov quasiparticle operators, the BCS state corresponds to the quasiparticle vacuum, i.e., 
+\begin{align}
+    \label{eq:vacuum_qp}
+	\ket{\Phi_{\BCS}} & = \prod_p \anh{\alpha}{p} \ket{0}
+	& 
+	\anh{\alpha}{q} \ket{\Phi_{\BCS}} & = 0 \; \forall q
+\end{align}	
+Consequently, the BCS state is a single-reference state (in the sense that it is defined as a vacuum with respect to a set of quasiparticle operators). Describing the system at this level, therefore, amounts to adopting a mean-field approximation. The corresponding self-consistent equations are obtained from a generalization of the Hartree--Fock method known as the Hartree--Fock--Bogoliubov (HFB) formalism~\cite{ring2004nuclear}, which is briefly reviewed in Sec.~\ref{subsec:hfb}. HFB is the workhorse for treating pairing correlations in nuclear structure, where it underlies the widely used self-consistent mean-field models based on Skyrme, Gogny, and relativistic energy functionals~\cite{bender2003self}.
+As a mean-field theory, HFB neglects dynamical correlation effects that are essential for an accurate description of strongly interacting fermionic systems, from the electronic structure of correlated materials to atomic nuclei~\cite{ring2004nuclear,sokolov2015transformed,signoracci2014ab,qiu2019particle,hergert2020guided}. Going beyond the BCS/HFB mean-field picture is thus a challenge shared by all these fields. 
+
+In this context, several post-HFB approaches have been developed, in both the quantum chemistry and the nuclear physics communities, to recover the missing correlation effects, including second-order Bogoliubov Møller–Plesset perturbation theory~\cite{sokolov2015transformed}, Bogoliubov coupled-cluster methods~\cite{signoracci2014ab,signoracci2015ab,khamoshi2022agp,cui2025ab,scalesi2024impact,stolarczyk1989quasiparticles}, which have also been applied to electronic superconducting systems~\cite{cui2025ab}, Bogoliubov many-body perturbation theory~\cite{tichai2018bogoliubov}, and self-consistent Green's function approaches based on the Gorkov formalism, at second order (Bogoliubov scGF2)~\cite{soma2011ab} and beyond through the algebraic-diagrammatic construction~\cite{soma2020self}. Despite their great success, these methodologies still require significant computational resources. For example, coupled-cluster with singles and doubles (CCSD), scales as $M^6$ with respect to the system size $M$~\cite{helgaker2013molecular}, which limits its applicability to large systems, such as the electronic superconductors to which Bogoliubov CCSD has been applied~\cite{cui2025ab}. Therefore, the search for cost-effective methods to incorporate the correlation effects beyond HFB remains an active field of research~\cite{ring2004nuclear,hergert2020guided}. 
+
+Among the possible routes, the $GW$ approximation is particularly appealing because of its apparently good cost-effectiveness: it offers a favorable balance between accuracy and computational cost, which has contributed to its widespread adoption in both condensed-matter physics and quantum chemistry~\cite{martin2016interacting,marie2024gw}. Moreover, recent algorithmic developments have reduced the computational scaling of implementations of $GW$ to almost cubic with respect to system size~\cite{duchemin2021cubic,duchemin2020robust,wilhelm2021low,wilhelm2018toward,forster2021low,foorster2020low,caruso2013bond}, further enhancing its practical appeal.
+
+Within the $GW$ approximation, electrons are dressed by dynamical correlation effects, and the resulting excitations are described in terms of quasiparticles. 
+The corresponding quasiparticle energies are commonly associated with the \titou{ionization potentials (IPs) and electron affinities (EAs)} of molecules, as well as band structures in extended systems.
+Currently, most $GW$ calculations are performed as a one-shot correction (commonly denoted $G_0W_0$) to a mean-field starting point~\cite{martin2016interacting,reining2018gw}, which, unfortunately, introduces a dependence on the underlying mean-field reference~\cite{caruso2016benchmark}. 
+To alleviate this dependence, partially self-consistent schemes have been proposed, among which the eigenvalue-only self-consistent (ev$GW$)~\cite{faleev2004all}, and quasiparticle self-consistent (qs$GW$) approaches are the most widely used~\cite{van2006quasiparticle,duchemin2025joint,kaplan2016quasi,marie2023similarity,lei2022gaussian,forster2025beyond}.
+
+To fully remove the starting-point dependence and go beyond the quasiparticle approximation, fully self-consistent $GW$ (sc$GW$) schemes, obtained by iteratively solving Hedin's equations~\cite{hedin1965new}, have been developed and applied to a variety of molecular and solid-state systems~\cite{pokhilko2025tensor,wen2024comparing,abraham2024relativistic,yeh2022relativistic,yeh2022fully,shishkin2007self,shishkin2007accurate,caruso2016benchmark,kutepov2017ground,kutepov2017self,kutepov2020self,kutepov2021electronic}. 
+Beyond quasiparticle energies and spectral functions, the sc$GW$ method provides access to total energies (for example, through the Galitskii-Migdal functional~\cite{galitskii1958application}), correlated density matrices (that can be used to evaluate physical properties, such as dipole moments)~\cite{hedin1965new}, among other quantities~\cite{pokhilko2021evaluation}. 
+In the presence of pairing, the $GW$ approximation has been formulated within the Gorkov--Hedin framework~\cite{gor1958energy,essenberger2014density,linscheid2015hedin,lane2026gorkov,marie2024anomalous,marie2025anomalous}. 
+Self-consistent $GW$ has already been explored in the context of superconductivity, from its combination with Eliashberg theory~\cite{davydov2018coulomb,akashi2025uniform,margine2013anisotropic} to Nambu-space calculations for the attractive Hubbard model~\cite{xiong2025application} and, very recently, for doped SrTiO$_3$~\cite{cui2026self}. 
+In each case, self-consistency improves on one-shot $G_0W_0$, yet quantitative reliability for pairing remains elusive; we return to these studies in Sec.~\ref{sec:discussions} in light of our own findings. 
+
+In the present work, we evaluate the capabilities of the fully self-consistent Bogoliubov sc$GW$ method to incorporate dynamical correlation into the description of fermionic systems governed by attractive interactions, such as those found in superconductors and nuclei. 
+We assess it against exact full configuration interaction (FCI) results for small attractive Hubbard clusters, which provide reference energies and density matrices free of statistical and imaginary-time-discretization errors. 
+We focus on total energies and on the anomalous density as a measure of the effect of correlation on the paired system. 
+For comparison, we also consider the Bogoliubov scGF2 method, which follows the same self-consistent procedure using a self-energy truncated at second order in the Coulomb interaction instead of the $GW$ self-energy.
+The GF2 self-energy evaluation scales formally as $M^5$ per imaginary-time point~\cite{neuhauser2017stochastic}, one power lower than CCSD, and, to the best of our knowledge, it has not previously been applied to electronic superconducting models. 
+We further compare with MP2 and CCSD, and with their non-Bogoliubov counterparts. 
+We find that Bogoliubov sc$GW$ performs poorly, whereas Bogoliubov scGF2, built with the very same algorithm, is comparatively encouraging. 
+The remainder of this paper is organized as follows. Section \ref{sec:theory} outlines the theoretical formalism, while Sec.~\ref{sec:scgw_algo} describes the computational details and algorithmic aspects of the implementation. In Sec.~\ref{sec:results}, we assess the methods on representative examples based on the attractive Hubbard model. 
+Section~\ref{sec:discussions} discusses the main findings in light of previous work and perspectives, and Sec.~\ref{sec:conclusion} concludes.
+
+%%%%%%%%%%%%%%%%%%
+\section{Theory}
+\label{sec:theory} 
+%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%
+\subsection{The Hartree--Fock--Bogoliubov method}
+\label{subsec:hfb}
+%%%%%%%%%%%%%%%%%%
+To introduce the HFB method, let us first define the electronic Hamiltonian as 
+\begin{equation}  
+    \hH = \sum_{PQ} h_{PQ} \cre{a}{P} \anh{a}{Q} + \frac{1}{2} \sum_{PQRS} \ERI{PQ}{RS} \cre{a}{P} \cre{a}{Q} \anh{a}{S}\anh{a}{R}
+\end{equation}
+where the indices $P$, $Q$, $R$, and $S$ account for all the single-particle states, i.e., $\qty{ P } = \qty{ p_\upar } \cup \qty{ p_\dwar }$, the $h_{PQ}$'s contain all one-body interactions (i.e., the electronic kinetic energy and the interaction among the electrons and some external potential, e.g., the nuclei within the Born-Oppenheimer approximation) and $\ERI{PQ}{RS}$ is a two-electron integral in Dirac notation that account for the usual Coulomb repulsive interaction plus the potential phonon-mediated electron-electron attractive interaction. 
+
+Expressing the Hamiltonian and the HFB wavefunction in the quasiparticle basis, it is straightforward to define the HFB energy as~\cite{staroverov2002optimization}
+\begin{equation} \label{eq:e_hfb}
+\begin{split}
+    E_{\HFB}\left[ \bD,\bkappa \right] 
+    & = \sum_{PQ} h_{PQ} D_{PQ} 
+    \\
+    & + \frac{1}{2} \sum_{PQRS} D_{PR} D_{QS} \dbERI{PQ}{RS} 
+    \\
+    & + \frac{1}{4} \sum_{PQRS} \kappa_{PQ}^* \kappa_{RS} \dbERI{PQ}{RS} 
+\end{split}   
+\end{equation}   
+where $D_{PQ}=\mel{ \Phi_{\HFB} }{ \cre{a}{Q} \anh{a}{P} }{ \Phi_{\HFB} }$ are the elements of the density matrix, $\kappa_{PQ} = \mel{ \Phi_{\HFB} }{ \anh{a}{Q}  \anh{a}{P} }{  \Phi_{\HFB} }$ the so-called anomalous density matrix elements, and $\dbERI{PQ}{RS} = \ERI{PQ}{RS} - \ERI{PQ}{SR}$. 
+From the anti-commutation relations of the electronic creation and annihilation operators, it can be shown that the density matrix is Hermitian (i.e., $\bD = \bD^\dagger$), while the anomalous density matrix is skew-symmetric (i.e., $\T{\bkappa} = -\bkappa$).  
+
+Collecting the density matrix and its anomalous counterpart, one can form the generalized (or Gorkov) density matrix~\cite{gor1958energy}
+\begin{equation} \label{eq:R_full}
+    \bR = 
+    \begin{pmatrix}
+		\bD & \bkappa \\
+		-\bkappa^* & \bI - \bD^*
+	\end{pmatrix} 
+\end{equation}
+where $\bI$ is the identity matrix.
+This matrix is Hermitian (i.e., $\bR^\dagger=\bR$)~\cite{ring2004nuclear} and, owing to the single-determinant character of the HFB wavefunction, it is also idempotent (i.e., $\bR^2 =\bR$). The idempotency can be exploited to express a relationship between the normal and anomalous density matrices, 
+\begin{equation}
+	- \bkappa \cdot \bkappa^* = \bD - \bD \cdot \bD
+ \label{eq:an_den_rel}
+\end{equation}
+showing that the anomalous density is determined by the normal density up to an arbitrary phase factor~\cite{staroverov2002optimization}.
+
+When spin-orbit coupling effects are not considered, as is assumed throughout this work, the generalized density matrix can be expressed in a spin-resolved form as
+\begin{equation} \label{eq:R_full_so_false}
+        \bR = 
+        \begin{pmatrix}
+        	\bD^{\upar\upar} & \bO & \bO & \bkappa^{\upar\dwar} \\
+			\bO & \bD^{\dwar\dwar} & \bkappa^{\dwar\upar} & \bO   \\
+			\bO & - \qty(\bkappa^{\upar\dwar})^* & \bI-\qty(\bD^{\upar\upar})^* & \bO   \\
+			-\qty(\bkappa^{\dwar\upar})^* & \bO & \bO & \bI-\qty(\bD^{\dwar\dwar})^*
+	\end{pmatrix}
+\end{equation}
+The matrix elements of the spin blocks are defined as
+\begin{subequations}
+\begin{align}
+	D_{pq}^{\upar\upar} & = \mel{ \Phi_{\HFB} }{ \cre{a}{q_\uparrow} \anh{a}{p_\uparrow} }{ \Phi_{\HFB} }
+	\\
+	D_{pq}^{\dwar\dwar} & = \mel{ \Phi_{\HFB} }{ \cre{a}{q_\dwar} \anh{a}{p_\dwar} }{ \Phi_{\HFB} }
+	\\
+	\kappa_{pq}^{\upar\dwar} & = \mel{ \Phi_{\HFB} }{ \anh{a}{q_\dwar} \anh{a}{p_\upar} }{ \Phi_{\HFB} }
+	\\
+	\kappa_{pq}^{\dwar\upar} & = \mel{ \Phi_{\HFB} }{ \anh{a}{q_\upar} \anh{a}{p_\dwar} }{ \Phi_{\HFB} }
+\end{align}
+\end{subequations}
+For spin-unpolarized calculations (i.e., $\bD^{\dwar\dwar}=\bD^{\upar\upar}$ and $\bkappa^{\dwar\upar}=-\bkappa^{\upar\dwar}$), the energy expression can be further simplified
+\begin{equation}
+\begin{split}
+	E_{\HFB}[\bD,\bkappa] 
+	& =  2 \sum_{pq} h_{p_\upar q_\upar} D^{\upar\upar}_{pq}
+	\\
+	& + \sum_{pqrs} D^{\upar\upar}_{pr} D^{\upar\upar}_{qs} \qty( 2 \ERI{ p_\upar q_\upar }{ r_\upar s_\upar } - \ERI{ p_\upar q_\upar }{ s_\upar r_\upar } )
+	\\
+	& + \sum_{pqrs} \qty(\kappa^{\upar\dwar}_{pq})^* \kappa^{\upar\dwar}_{rs} \ERI{ p_\upar q_\dwar }{ r_\upar s_\dwar } 
+\label{eq:E_bcs_su}
+\end{split}   
+\end{equation}   
+In this case, only half of the generalized density matrix elements are required to evaluate the energy. 
+The spin-unpolarized generalized density matrix can therefore be written compactly as
+\begin{equation}
+	\bR =
+	\begin{pmatrix}
+		\bD^{\upar\upar} & \bkappa^{\upar\dwar} \\
+		\qty(\bkappa^{\upar\dwar})^* & \bI-\qty(\bD^{\upar\upar})^*
+	\end{pmatrix}
+\end{equation}
+From this point onward, unless otherwise stated, we omit explicit spin labels and work in a spatial orbital basis indexed by lower-case letters ($p$, $q$, $r$, $s$, \ldots).
+
+To obtain the HFB ground-state wavefunction, the energy must be minimized with respect to both the density matrix and the anomalous density matrix. 
+However, this optimization is subject to constraints because the normal and anomalous density matrices are not independent but are related through Eq.~\eqref{eq:an_den_rel}.
+In addition, the HFB state does not preserve particle number, i.e., it breaks the so-called $U(1)$ symmetry~\cite{bardeen1957theory}. 
+Therefore, when describing a system with $2N$ electrons, it is customary to impose a constraint on the average particle number in the HFB state~\cite{ring2004nuclear}.
+This is achieved through the Lagrangian
+\begin{equation}
+	\mathcal{L}[\bD,\bkappa,\mu]= E_{\HFB}[\bD,\bkappa]  + 2 \mu \qty[ N - \Tr(\bD) ]
+\end{equation}
+where $\mu$ is the chemical potential enforcing the particle-number constraint.
+Then, taking the partial derivatives of the Lagrangian with respect to the density and the anomalous density matrices leads to the definition of the Fock operator
+\begin{equation}
+    F_{pq} = \frac{1}{2} \pdv{\mathcal{L}}{D_{pq}} = h_{pq} + 2J_{pq} - K_{pq} - \mu \delta_{pq}
+    \label{eq:Fock}
+\end{equation}
+and the pairing potential
+\begin{equation}
+    \Delta_{pq} = \frac{1}{2} \pdv{\mathcal{L}}{\kappa_{pq}^{*}} = \sum_{rs} \kappa_{rs} \ERI{pq}{rs} 
+    \label{eq:Delta}
+\end{equation}
+where the Hartree and exchange potentials are
+\begin{subequations}
+\begin{align}
+	J_{pq} & =  \sum_{rs} D_{rs} \ERI{pr}{qs}
+	\\
+	K_{pq} & =  \sum_{rs} D_{rs} \ERI{pr}{sq}
+\end{align}
+\end{subequations}
+This allows us to define the HFB generalized Fock matrix (for spin-unpolarized systems) as
+\begin{equation} \label{eq:H_su}
+	\bH = 
+	\begin{pmatrix}
+		\bF & \bDelta \\
+		\bDelta^* & -\bF^*
+	\end{pmatrix}
+\end{equation}
+
+This Hamiltonian is Hermitian and can therefore be diagonalized to yield real eigenvalues that occur in pairs, $\pm \beps$, as a direct consequence of particle-hole symmetry.
+The paired structure is immediately apparent in the special case $\bDelta = \bO$, where the Hamiltonian reduces to a block-diagonal form with $\pm \bF$ on the diagonal. 
+In this limit, $\bF$ coincides with the usual Hartree--Fock operator, and the $\pm$ symmetry of the spectrum follows directly.
+The eigenvalue problem can thus be formulated as
+\begin{equation}
+    \bH
+    \cdot
+    \begin{pmatrix}
+		\bV^* & \bU \\
+		\bU^* & \bV
+    \end{pmatrix}
+	=
+    \begin{pmatrix}
+		\bV^* & \bU \\
+		\bU^* & \bV
+    \end{pmatrix}
+    \cdot
+    \begin{pmatrix}
+		-\beps & \bO \\
+		\bO & \beps
+    \end{pmatrix}
+\end{equation}
+where the matrices $\bU$ and $\bV$ are constructed from the eigenvectors of the Hamiltonian~\footnote{Note that the eigenvectors associated with positive quasiparticle energies are related to those associated with negative energies through the relation
+$ \begin{pmatrix}
+		 \bU \\
+		 \bV
+    \end{pmatrix}
+= \begin{pmatrix}
+		{\bf 0} & {\bf -1} \\
+		{\bf 1} & {\bf 0}
+    \end{pmatrix}
+    \cdot
+ \begin{pmatrix}
+		\bV^*  \\
+		\bU^* 
+    \end{pmatrix}^* $ }. In spin-unpolarized systems, they adopt the following block spin structure:
+\begin{align}
+    \bV & = 
+    \begin{pmatrix}
+		\bV^\upar & \bO \\
+		\bO & \bV^\dwar
+	\end{pmatrix}
+	&
+    \bU & = 
+	\begin{pmatrix}
+		\bO & \bU^\upar \\
+		\bU^\dwar & \bO
+	\end{pmatrix}
+\end{align}
+In addition, the normal and anomalous density matrices can be expressed as~\cite{ring2004nuclear}
+\begin{align}
+	\bD & = \bV^* \cdot \T{\bV}
+	&
+	\bkappa & = \bV^* \cdot \T{\bU}
+\end{align}
+where the matrices $\bU$ and $\bV$ satisfy the Bogoliubov orthonormality conditions
+\begin{align}
+	{\bU}^\dagger \cdot \bU + {\bV}^\dagger \cdot \bV & = \bI
+	&
+	\T{\bU} \cdot \bV + \T{\bV} \cdot \bU & = \bO
+\end{align}
+which ensures preservation of the fermionic anticommutation relations~\cite{ring2004nuclear,staroverov2002optimization}. 
+The matrices $\bU$ and $\bV$ enter the definition of the unitary matrix $\bW$ [see Eq.~\ref{eq:bogoliubov_trans}], which defines the Bogoliubov transformation required to express the operators in the quasiparticle representation. 
+Applying this transformation to the generalized density matrix $\bR$, one obtains
+\begin{equation} \label{eq:R_qp_basis}
+    \bW^\dagger \cdot \bR \cdot \bW =
+	\begin{pmatrix}
+		\bO & \bO\\
+		\bO & \bI \\
+	\end{pmatrix},
+\end{equation}
+which corresponds to setting $D_{PQ}=\mel{\Phi_{\HFB}}{\cre{\alpha}{Q}\anh{\alpha}{P}}{\Phi_{\HFB}}$ and $\kappa_{PQ} = \mel{ \Phi_{\HFB} }{ \anh{\alpha}{Q} \anh{\alpha}{P} }{  \Phi_{\HFB} }$~\footnote{Recalling that $\anh{\alpha}{P} \ket{\Phi_{\HFB} } =0$ for all $P$, it is straightforward to conclude that the elements $D_{PQ}=\mel{\Phi_{\HFB}}{\cre{\alpha}{Q}\anh{\alpha}{P}}{\Phi_{\HFB}}$ and $\kappa_{PQ} = \mel{ \Phi_{\HFB} }{ \anh{\alpha}{Q} \anh{\alpha}{P} }{  \Phi_{\HFB} }$ are all zero in the quasiparticle basis. Thus, only the identity matrix in the definition of $\bR$ remains [see Eq.~(7.29) of Ref.~\cite{ring2004nuclear} for more details].}. When $\bR$ is expressed in this form, it is said to be in the canonical representation~\cite{ring2004nuclear}. 
+In this representation, the idempotency of $\bR$ becomes immediately apparent.
+
+Note that all the states with negative quasiparticle energies are employed in the construction of the density matrices. 
+This corresponds to defining the vacuum of the quasiparticles [see Eq.~\eqref{eq:vacuum_qp}] that minimizes the expectation value of the Hamiltonian and thus defines the HFB ground state. 
+In other words, the ground state is obtained by occupying all negative-energy quasiparticle modes, in direct analogy with the Aufbau principle in HF theory. 
+With this convention, the generalized density matrix becomes a projector onto the occupied quasiparticle space, which guarantees its idempotency and leads to the canonical block structure shown in Eq.~\eqref{eq:R_qp_basis}. 
+
+Because the Hamiltonian depends explicitly on both the density and anomalous density matrices, the procedure must be carried out iteratively. 
+The self-consistent HFB algorithm is described in detail in Appendix \ref{app:hfb_algo}.
+Convergence is typically assessed through the commutator condition $[\bH,\bR]=\bO$. 
+
+Interestingly, for purely repulsive electronic interactions, it can be shown that the pairing contribution [the last term in Eq.~\eqref{eq:E_bcs_su}] is strictly positive and therefore increases the total energy~\cite{bardeen1957theory,staroverov2002optimization}. 
+As a result, the variational minimum is obtained for a vanishing anomalous density ($\bkappa=\bO$).
+In this limit, Eq.~\eqref{eq:an_den_rel} reduces to $\bD^2 = \bD$, which implies that the density matrix is idempotent. 
+The generalized density matrix thus becomes a projector onto an occupied one-particle subspace, and the HFB wavefunction collapses to a single Slater determinant. 
+Consequently, the HFB equations reduce to the standard HF equations (with $\mu$ defining the Fermi level). 
+This clearly shows that an attractive interaction is essential for superconductivity: only when the pairing channel lowers the total energy can a nonzero anomalous density develop, leading to a genuine HFB state that differs from a single-determinant HF solution.
+
+%%%%%%%%%%%%%%%%%%
+\subsection{The Bogoliubov $GW$ approximation}
+\label{subsec:bogoliubov_gw}
+%%%%%%%%%%%%%%%%%%
+The $GW$ approximation is typically introduced by first defining the exact one-body Green's function (or propagator)~\cite{martin2016interacting}
+\begin{equation} \label{eq:G_he}
+    G^\he(12)=-\ii \mel{ \Psi_0^N }{ \mathcal{T}[\anh{\psi}{}(1)\cre{\psi}{}(2)] }{ \Psi_0^N }
+\end{equation}
+where the composite index $1=(\bx_1,t_1)=(\br_1,\sigma_1,t_1)$ accounts for the position, spin, and time coordinates, $\Psi_0^N$ is the exact ground-state many-body wavefunction of the $N$-electron system, $\mathcal{T}$ is the time-ordering operator, and $\cre{\psi}{} (\anh{\psi}{})$ is a time-dependent creation (annihilation) field operator. 
+
+Physically, the Green's function represents the propagation of electrons and holes in the system~\cite{martin2016interacting}. 
+In the spin orbital basis $\{\phi_P\}$, it can be expanded as
+\begin{equation}
+  G^\he(12) = \sum_{PQ} \phi_P(\bx_1) G^{\he}_{PQ}(\tau) \phi_Q^*(\bx_2)
+\end{equation}
+with $\tau =t_1-t_2$ and
+\begin{equation}
+\begin{split}
+	G^{\he}_{PQ}(\tau) 
+	& =-\ii \theta(\tau) \sum_m e^{-\ii (E^{N+1}_m-E_0^N)\tau} \mel*{\Psi_0^N}{\anh{a}{P}}{\Psi^{N+1}_m}\mel*{\Psi^{N+1}_m}{\cre{a}{Q}}{\Psi_0^N}  
+	\\ 
+ 	& +\ii \theta(-\tau) \sum_m e^{-\ii (E_0^N-E^{N-1}_m)\tau} \mel*{\Psi_0^N}{\cre{a}{Q}}{\Psi^{N-1}_m}\mel*{\Psi^{N-1}_m}{\anh{a}{P}}{\Psi_0^N}
+\end{split}
+\end{equation}
+where $\theta(x)$ is the Heaviside step function, $E_0^N = \mel*{\Psi_0^N}{\hH}{\Psi_0^N}$ is the ground-state energy of the $N$-electron system, and $\Psi^{N\pm1}_m$ and $E^{N\pm1}_m$ denote the eigenstates and eigenenergies of the $(N\pm1)$-electron systems, respectively. 
+The first term describes electron propagation (addition processes), while the second corresponds to hole propagation (removal processes).
+
+An important property follows directly from this expression. 
+Taking the limit $\tau \to 0^-$, the Green's function yields the one-body density matrix~\cite{martin2016interacting}
+\begin{equation}
+	D_{PQ}= - \ii G^{\he}_{PQ} (\tau \to 0^-)
+\end{equation}
+This property is widely exploited in the literature to compute correlated density matrices and to develop new methods~\cite{bruneval2019improved,bruneval2019assessment,bruneval2021improved,denawi2023gw}. 
+
+The Green's function defined in Eq.~\eqref{eq:G_he} can be evaluated using $\Phi_{\HFB}$, and the one-body density matrix can, in principle, be extracted from it.
+However, to capture all one-body correlations contained in $\Phi_{\HFB}$, it is necessary to introduce the hole-hole (hh), electron-electron (ee), and electron-hole (eh) propagators:
+\begin{subequations}
+\begin{align}
+	G^\hh(12) & =-\ii \mel{\Psi_0}{\mathcal{T}[\anh{\psi}{}(1)\anh{\psi}{}(2)]}{\Psi_0}
+	\label{eq:G_hh}  
+	\\
+	G^\ee(12) & =-\ii \mel{\Psi_0}{\mathcal{T}[\cre{\psi}{}(1)\cre{\psi}{}(2)]}{\Psi_0}
+	\label{eq:G_ee}  
+	\\
+	G^\eh(12) & =-\ii \mel{\Psi_0}{\mathcal{T}[\cre{\psi}{}(1)\anh{\psi}{}(2)]}{\Psi_0}
+	\label{eq:G_eh}  
+\end{align}
+\end{subequations}
+with $G^{\eh}(12)=-G^{\he}(21)$.
+Because $G^\ee$ and $G^\hh$ do not conserve the particle number, they are usually referred to as anomalous (or pairing) propagators.
+
+Using Nambu's formalism~\cite{nambu1960quasi}, these propagators can be combined into the Gorkov Green's function~\cite{gor1958energy}:
+\begin{equation} \label{eq:G_gorkov}
+	\bG(12) = 
+	\begin{pmatrix}
+		G^\he(12) &  G^\hh(12) \\
+		G^\ee(12) & G^\eh(12)
+	\end{pmatrix}
+\end{equation}
+Expanding the field operators in the spin-orbital basis and introducing the corresponding matrix elements $G_{PQ}(\tau)$, one finds that in the limit $\tau \to 0^-$ the Gorkov Green's function reduces to the generalized density matrix $\bR$
+\begin{equation}
+	R_{PQ}= - \ii G_{PQ} (\tau \to 0^-)
+\end{equation}
+thereby providing direct access to both the normal density matrix $\bD$ and the pairing tensor $\bkappa$, i.e., to all one-body information encoded in the HFB reference state.
+
+It can be shown that, $\bG$ has the same block structure as $\bR$ in Eq.~\eqref{eq:R_full_so_false}. 
+In particular, the elements of the Gorkov propagator that lead to the outer density matrices of $\bR$ in Eq.~\eqref{eq:R_full_so_false}, (i.e., $\bD^{\upar\upar}$, $\bkappa^{\upar\dwar}$, $\bkappa^{\dwar\upar}$, and $\bD^{\dwar\dwar}$) can be written as
+\begin{subequations}
+\begin{align}
+		[\bG_0^{\he}(\tau)]^{\upar\upar}
+		= - \ii \theta(\tau) \bU^\upar \cdot e^{-\ii\beps\tau} \cdot (\bU^\upar)^\dag  
+		+ \ii \theta(-\tau) (\bV^\upar)^* \cdot e^{\ii\beps\tau} \cdot (\bV^\upar)^T
+	\label{eq:G_he_t}
+	\\
+		[\bG_0^{\hh}(\tau)]^{\upar\dwar}
+		= - \ii \theta(\tau) \bU^\upar \cdot e^{-\ii\beps\tau} \cdot (\bV^\dwar)^\dag 
+		+ \ii \theta(-\tau) (\bV^\upar)^* \cdot e^{\ii\beps\tau} \cdot (\bU^\dwar)^T
+	\label{eq:G_hh_t}
+	\\
+		[\bG_0^{\ee}(\tau)]^{\dwar\upar}
+		= - \ii \theta(\tau) \bV^\dwar \cdot e^{-\ii\beps \tau} \cdot (\bU^\upar)^\dag
+		+ \ii \theta(-\tau) (\bU^\dwar)^* \cdot e^{\ii\beps\tau} \cdot (\bV^\upar)^T 
+	\label{eq:G_ee_t}
+	\\
+		[\bG_0^{\eh}(\tau)]^{\dwar\dwar}
+		= - \ii \theta(\tau) \bV^\dwar \cdot e^{-\ii\beps\tau} \cdot (\bV^\dwar)^\dag 
+		+ \ii \theta(-\tau) (\bU^\dwar)^* \cdot e^{\ii\beps\tau} \cdot (\bU^\dwar)^T 
+	\label{eq:G_eh_t}
+\end{align}
+\end{subequations}
+Here, the subscript $0$ indicates that the propagator is evaluated from the HFB reference wavefunction, and $e^{\pm \ii\beps\tau}$ denotes a diagonal matrix built using the HFB quasiparticle energies.
+For spin-unpolarized calculations, the missing propagators can be obtained by exchanging spin-up and spin-down indices in Eqs.~\eqref{eq:G_he_t}--\eqref{eq:G_eh_t}.
+
+Let us emphasize that, for spin-unpolarized systems, only the Gorkov propagator components introduced in Eqs.~\eqref{eq:G_he_t}--\eqref{eq:G_eh_t} are required. 
+In this case, one can define the spin-unpolarized Gorkov propagator as
+\begin{equation} \label{eq:G_gorkov_su}  
+	\bG_0(\tau)=
+	\begin{pmatrix}
+		\bG_0^{\he}(\tau) &  \bG_0^{\hh}(\tau) \\
+		\bG_0^{\ee}(\tau) &  \bG_0^{\eh}(\tau)
+	\end{pmatrix}
+\end{equation}
+where each block implicitly refers to a single spin channel. 
+This restriction significantly simplifies the numerical implementation without loss of generality for spin-unpolarized systems.
+
+Finally, for practical calculations (see Sec.~\ref{sec:scgw_algo}), it is convenient to evaluate the propagators in imaginary time ($\ii\tau$)~\footnote{In practice, the usual convention is to evaluate $-\ii \tau$ in Eqs.~\eqref{eq:G_he_t}--\eqref{eq:G_eh_t}.}. In that case, for example, the hole-electron elements are given by
+\begin{equation} \label{eq:G_he_t_im}
+	\bG_0^{\he}(\ii \tau)
+	= - \ii \theta(\tau) \bU \cdot e^{-\beps\tau} \cdot (\bU)^\dag  
+	+ \ii \theta(-\tau) (\bV)^* \cdot e^{\beps\tau} \cdot (\bV)^T
+\end{equation}
+Similarly, the $hh$, $ee$, and $eh$ propagators can be evaluated in imaginary time, yielding the same type of exponential structure in their matrix elements.
+
+It is also useful to work in the imaginary-frequency ($\ii\omega$) domain via the Fourier transform:
+\begin{equation}
+	\bG(\ii\omega) = -\ii \int \dd{\tau} \bG(\ii\tau) e^{-\ii\omega \tau}
+\end{equation}
+with inverse transform
+\begin{equation}
+	\bG(\ii\tau) = \frac{\ii}{2\pi} \int \dd{\omega} \bG(\ii\omega) e^{\ii\omega \tau}
+\end{equation}
+These relations allow the Gorkov propagator to be explicitly transformed between the imaginary-time and imaginary-frequency representations.
+
+The Gorkov propagator corresponding to the HFB wavefunction describes an uncorrelated system. 
+Correlation effects can be included via the Dyson equation, which relates the fully correlated propagator to the uncorrelated one:
+\begin{align} \label{eq:Dyson}
+	\bG(11') = \bG_0(11') + \int \dd{2}\dd{2'} \bG_0(12) \cdot \bSig(22') \cdot \bG(2'1')
+\end{align}
+where the Gorkov self-energy~\cite{essenberger2014density}
+\begin{equation} \label{eq:Sigma_gorkov}
+    \bSig(12) =
+    	\begin{pmatrix}
+    	\bSig^{\he}(12) &  \bSig^{\hh}(12) \\
+    	\bSig^{\ee}(12) &  \bSig^{\eh}(12)
+    \end{pmatrix}
+\end{equation}
+depends explicitly on the two-body Green's function. 
+In practice, this dependence is commonly simplified using the Schwinger relation~\cite{martin1959theory}, which allows the Gorkov self-energy to be expressed as a functional of the one-body Green's function. 
+For further details, see Refs.~\cite{essenberger2014density,linscheid2015hedin,marie2024anomalous,marie2025anomalous,lane2026gorkov}.
+
+Using many-body perturbation theory, the Gorkov self-energy can, in principle, be expressed exactly. 
+In practice, however, $\bSig(12)$ must be approximated~\cite{martin2016interacting} by truncating the perturbative expansion, as illustrated in Refs.~\cite{soma2020self,soma2011ab}. 
+In this work, we adopt the $GW$ approximation~\cite{hedin1965new} for the Gorkov self-energy: 
+\begin{equation} \label{eq:Sigma_gorkov_gw}
+	\bSig(11')=\ii
+	\int \dd{3} \dd{3'} 
+	\begin{pmatrix}
+		G^{\he}(33') &   -G^{\hh}(33') \\
+		-G^{\ee}(33') &  G^{\eh}(33')
+	\end{pmatrix}
+	W(11';33')
+\end{equation}    
+where $W$ is the so-called screened Coulomb interaction~\cite{martin2016interacting}. 
+
+To define the screened Coulomb interaction, let us first introduce the non-interacting polarizability, which, within the $GW$ approximation~\cite{essenberger2014density,linscheid2015hedin,marie2024anomalous,marie2025anomalous,lane2026gorkov}, reads
+\begin{equation}
+    \chi_0 (12) = -\ii \qty[ G^{\he}(21) G^{\he}(12)-G^{\hh}(21) G^{\ee}(12) ]
+\end{equation}
+Then, making use of the symmetry properties of the $\hh$ and $\ee$ Green's functions, we can express $\chi_0$ in a basis representation, which leads to the matrix elements
+\begin{subequations}
+\begin{align}
+   [ \bchi _0]^{\upar\upar,\upar\upar}_{rq,sp} (\ii\tau ) & = -\ii [\bG^{\he}(\ii\tau)]^{\upar\upar}_{pq} [\bG^{\he}(-\ii\tau)]^{\upar\upar}_{rs}
+   \label{eq:xo_ubar}
+   \\
+   [ \bchi _0]^{\dwar\dwar,\dwar\dwar}_{rq,sp} (\ii\tau ) & = -\ii [\bG^{\he}(\ii\tau)]^{\dwar\dwar}_{pq} [\bG^{\he}(-\ii\tau)]^{\dwar\dwar}_{rs}
+   \label{eq:xo_bar}
+   \\
+   [ \bchi _0]^{\dwar\dwar,\upar\upar}_{rq,sp} (\ii\tau ) & = \ii [\bG^{\hh}(\ii\tau)]^{\upar\dwar}_{pq} [\bG^{\ee}(-\ii\tau)]^{\dwar\upar}_{rs}
+   \label{eq:xo_hhee_1}
+   \\
+   [ \bchi _0]^{\upar\upar,\dwar\dwar}_{rq,sp} (\ii\tau ) & = \ii [\bG^{\hh}(\ii\tau)]^{\dwar\upar}_{pq} [\bG^{\ee}(-\ii\tau)]^{\upar\dwar}_{rs}
+   \label{eq:xo_hhee_2}
+\end{align}
+\end{subequations}
+The indices can be combined to construct a conventional matrix representation.
+In general, the polarizability is an even function of time, so it is sufficient to evaluate it for $\tau > 0$. 
+For spin-unpolarized systems, it is straightforward to show that Eqs.~\eqref{eq:xo_ubar} and \eqref{eq:xo_bar}, as well as Eqs.~\eqref{eq:xo_hhee_1} and \eqref{eq:xo_hhee_2}, are equivalent.
+
+Analyzing the contributions to the polarizability, one sees that only the matrix elements in Eqs.~\eqref{eq:xo_ubar} and \eqref{eq:xo_bar} remain non-zero when the HFB method reduces to HF (i.e., when the anomalous density vanishes). 
+These correspond to ``same-spin'' contributions. 
+In contrast, the anomalous density contributions in Eqs.~\eqref{eq:xo_hhee_1} and \eqref{eq:xo_hhee_2} correspond to ``opposite-spin'' contributions, analogous to those encountered in relativistic two-component calculations expressed in the atomic orbital basis~\cite{aryasetiawan2008generalized,forster2023two,abraham2024relativistic}. 
+For further details, see Ref.~\cite{lane2026gorkov}. 
+
+Once the non-interacting polarizability $\bchi_0(\ii\tau)$ is computed, it can be Fourier-transformed to the imaginary-frequency domain, $\bchi_0(\ii\omega)$, to construct the interacting polarizability within the random-phase approximation (RPA)~\cite{martin2016interacting,co2023introducing} 
+\begin{equation}
+    \bchi (\ii\omega) = \qty[ \bI-\bchi_0(\ii\omega) \cdot \bv ]^{-1} \cdot \bchi_0(\ii\omega)
+\end{equation}
+where the matrix elements of the bare Coulomb interaction are $v_{RP,SQ}= \braket{PQ}{RS}$. Note that the spin-structure of $\bchi$ is the same as that of $\bchi_0$.
+
+Within the $GW$ approximation, the screened Coulomb interaction is defined from the polarizability as~\cite{martin1959theory,hedin1965new,marie2024anomalous,marie2025anomalous,essenberger2014density}
+\begin{equation}
+\begin{split}
+    \bW(\omega) 
+    &= \bv + \bv \cdot \bchi_0(\omega) \cdot \bW(\omega) \\
+    &= \bv + \bv \cdot \bchi(\omega) \cdot \bv ,
+\end{split}
+\end{equation}
+where $\bchi$ is the interacting polarizability. 
+The screened interaction is commonly decomposed into a static contribution $\bv$ and a dynamic component
+\begin{equation}
+    \bW_p(\ii\omega) = \bv \cdot \bchi(\ii\omega) \cdot \bv
+\end{equation}
+The static term, when inserted into Eq.~\eqref{eq:Sigma_gorkov_gw}, reproduces the exchange contribution of the Fock operator [see Eq.~\eqref{eq:Fock}] as well as the pairing potential [see Eq.~\eqref{eq:Delta}], which are already included at the HFB level (see Refs.~\cite{essenberger2014density,marie2024anomalous,marie2025anomalous} for details). 
+The dynamic part, on the other hand, accounts for correlation effects. 
+It can be inverse Fourier transformed to the imaginary-time domain, yielding $\bW_p(\ii\tau)$. 
+Since the screened interaction inherits the symmetry properties of the polarizability, it is an even function of both $\tau$ and $\omega$.
+
+It is worth noting that, in textbooks, $W$ is often introduced through a nonlocal, frequency-dependent dielectric function, $\epsilon^{-1}$~\cite{martin2016interacting}, which accounts for electron screening. 
+This screening effectively modifies the electron-electron interaction, altering the two-electron integrals accordingly.
+
+Finally, $\bW_p(\ii\tau)$ can be inserted in Eq.~\eqref{eq:Sigma_gorkov_gw} to produce the correlation part of the self-energy $\bSig_\text{c}$, whose matrix elements are given as
+\begin{subequations}
+\begin{align}
+    [\bSig_\text{c}^\he (\ii\tau)]_{pq}^{\upar\upar} & = \ii \sum_{rs} [\bW_p (\ii\tau)]_{rp,qs}^{\upar\upar,\upar\upar} [\bG^{\he} (\ii\tau)]_{rs}^{\upar\upar}
+    \label{eq:Sigma_he_c}
+\\
+    [\bSig_\text{c}^\hh (\ii\tau)]_{pq}^{\upar\dwar} & = -\ii \sum_{rs} [\bW_p (\ii\tau)]_{rp,sq}^{\upar\upar,\dwar\dwar} [\bG^{\hh} (\ii\tau)]_{rs}^{\upar\dwar}
+    \label{eq:Sigma_hh_c}
+\\
+    [\bSig_\text{c}^\ee (\ii\tau)]_{pq}^{\dwar\upar} & =- \ii \sum_{rs} [\bW_p (\ii\tau)]_{pr,qs}^{\dwar\dwar,\upar\upar} [\bG^{\ee} (\ii\tau)]_{rs}^{\dwar\upar}
+    \label{eq:Sigma_ee_c}
+\\
+    [\bSig_\text{c}^\eh (\ii\tau)]_{pq}^{\dwar\dwar} & = \ii \sum_{rs} [\bW_p (\ii\tau)]_{pr,sq}^{\dwar\dwar,\dwar\dwar}  [\bG^{\eh} (\ii\tau)]_{rs}^{\dwar\dwar}
+    \label{eq:Sigma_eh_c}
+\end{align}
+\end{subequations}
+Again, for spin-unpolarized calculations, the missing terms are equivalent to their corresponding spin-up or spin-down counterparts, i.e., $[\bSig_\text{c}^\he (\ii\tau)]^{\dwar\dwar}=[\bSig_\text{c}^\he (\ii\tau)]^{\upar\upar}$, $[\bSig_\text{c}^\hh (\ii\tau)]^{\dwar\upar}=-[\bSig_\text{c}^\hh (\ii\tau)]^{\upar\dwar}$, etc. 
+
+In general, the self-energy is not an even function of $\tau$; therefore, it must also be constructed explicitly for $\tau<0$. 
+Since the screened Coulomb interaction is even in $\tau$, it is sufficient to evaluate only the propagators for $\tau<0$ in Eqs.~\eqref{eq:Sigma_he_c}--\eqref{eq:Sigma_eh_c} to obtain $\bSig_\text{c}(\ii\tau)$ in this regime. 
+Once built, $\bSig_\text{c}(\ii\tau)$ can be inserted into Eq.~\eqref{eq:Dyson} to obtain the correlated Gorkov propagator.
+
+In practice, it is more convenient to first Fourier transform the self-energy to the imaginary-frequency domain and compute the correlated propagator as
+\begin{equation} \label{eq:Dyson_w}
+	\bG(\ii\omega) = \qty[ \ii\omega \bI - \bH - \bSig_\text{c}(\ii\omega) ]^{-1}
+\end{equation}
+which is simply the imaginary-frequency form of the Dyson equation, with the uncorrelated propagator given by
+\begin{equation} \label{eq:Dyson_w_g0}
+	\bG_0(\ii\omega) = \qty[ \ii\omega \bI - \bH ]^{-1}
+\end{equation}
+
+For our spin-unpolarized calculations, only the matrix elements of $\bSig_\text{c}$ defined in Eqs.~\eqref{eq:Sigma_he_c}–\eqref{eq:Sigma_eh_c}, together with $\bH$ as the Hamiltonian and $\bG$ as the Gorkov propagator, are required. These will be used directly in Eqs.~\eqref{eq:Dyson_w} and~\eqref{eq:Dyson_w_g0} in our numerical implementations. 
+
+Constructing a correlated Gorkov propagator provides access to a correlated generalized density matrix $\bR$, and thus to both $\bD$ and $\bkappa$. 
+However, since $\bH$ depends explicitly on the normal and anomalous densities and $\bSig_\text{c}$ depends on the Gorkov propagator itself, obtaining the correlated $\bG$ requires a self-consistent procedure~\cite{hedin1965new}. 
+This iterative process defines the Bogoliubov sc$GW$ method evaluated in this work.
+
+In practice, the procedure involves Fourier-transforming the correlated $\bG(\ii\omega)$ back to the imaginary-time domain to obtain $\bG(\ii\tau)$, which is then used in Eqs.~\eqref{eq:xo_ubar}--\eqref{eq:xo_hhee_2} to update $\bchi_0$ and other quantities within the iteration. 
+During this process, the chemical potential must be adjusted as needed to ensure that the final Gorkov propagator reproduces the target average particle number.
+
+Once convergence is reached, the correlated Gorkov propagator can also be used to evaluate the total electronic energy via, for example, the Galitskii--Migdal (GM) functional~\cite{galitskii1958application}:
+\begin{equation}
+    E_{\GM}[\bG] = E_\HFB[\bD,\bkappa] + E_\text{c}^{\GM}[\bG]
+\end{equation}
+where $E_\HFB[\bD,\bkappa]$ is evaluated with the converged densities, and the Galitskii-Migdal correlation energy functional reads
+\begin{equation}
+    E_\text{c}^{\GM}[\bG] = \frac{1}{4\pi} \int_{-\infty}^{\infty} \dd{\omega}
+   \Tr \qty{ \bv \cdot \qty[ \bchi_0(\ii \omega) - \bchi(\ii \omega) ] }
+   \label{eq:GMc}
+\end{equation}
+with $\Tr$ denoting the trace of the matrix. 
+
+Finally, when the single-particle states are real-valued, the eigenvectors of $\bH$ are also real, as are $\bR$, $\bD$, and $\bkappa$. 
+This simplification allows several $GW$ quantities to be expressed more efficiently. 
+For example, the matrix elements of the non-interacting polarizability reduce to
+\begin{multline}\label{eq:xo_real}
+   [ \bchi_0]^{r q}_{s p} (\ii\tau ) 
+   = -2\ii \left( [\bG^{\he}(\ii\tau)]_{p q} [\bG^{\he}(-\ii\tau)]_{r s} \right. 
+   \\
+   \left. -  [\bG^{\hh}(\ii\tau)]_{p q} [\bG^{\ee}(-\ii\tau)]_{r s} \right)
+\end{multline}   
+where the factor of 2 accounts for the two spin channels. 
+Importantly, this expression can be evaluated using only a single spin channel, which reduces the computational cost.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{The Bogoliubov $\text{sc}GW$ algorithm}
+\label{sec:scgw_algo}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+In this section, we briefly describe the self-consistent procedure implemented in this work. 
+All algorithms have been incorporated into the \textsc{quack} package (\url{https://github.com/pfloos/QuAcK.git}), our in-house electronic-structure code.
+
+Once the HFB self-consistent procedure is completed (see Appendix~\ref{app:hfb_algo}), the quasiparticle amplitudes $\bU$, $\bV$, and energies $\beps$ are used to construct the HFB generalized density matrix $\bR$ and the non-interacting Gorkov propagator $\bG_0$. 
+The latter serves as the starting point of the Bogoliubov sc$GW$ procedure. 
+In practice, we construct $\bG_0(\pm \ii\tau_\kappa)$ on an imaginary-time grid with roots $\tau_\kappa$ and, for convenience, also evaluate $\bG_0(\ii\omega_\iota)$ on a corresponding imaginary-frequency grid with roots $\omega_\iota$. 
+The frequency representation facilitates the evaluation of $\bR$ from the propagator, as discussed below.
+We refer the interested reader to Appendix~\ref{app:grids} for additional details about the quadrature grids employed in the present work.
+
+Expressions for $\bG_0(\ii\omega)$ are provided in Appendix~\ref{app:gorkov_freq}. 
+Alternatively, Eq.~\eqref{eq:Dyson_w_g0} can be used directly. 
+From $\bG_0$, we construct $\bchi_0$, $\bW_p$, and $\bSig_\text{c}$, as described in Sec.~\ref{subsec:bogoliubov_gw}, and then obtain the correlated Gorkov propagator $\bG(\ii\omega)$ via the Dyson equation [see Eq.~\eqref{eq:Dyson_w}]. 
+The correlated propagator is subsequently used to build the generalized density matrix $\bR$.
+
+However, the slow asymptotic decay of $\bG(\ii\omega)$ ($\sim \omega^{-1}$) complicates the numerical quadrature required to compute $\bR$ [see Eq.~\eqref{eq:R_from_G}]. 
+To alleviate this issue, and following Refs.~\cite{shishkin2007accurate,grumet2018beyond}, we introduce the difference
+\begin{equation}
+    \Delta \bG(\ii\omega) = \bG(\ii\omega) -\bG_0(\ii\omega)
+\end{equation}
+and compute instead
+\begin{equation}
+    \Delta\bR \approx \frac{1}{\pi}\sum ^{N_\omega} _\kappa \eta_\kappa \text{Re} \qty[ \Delta\bG (\ii\omega_\kappa) ]
+        \label{eq:DR_from_DG}
+\end{equation}
+so that the correlated generalized density matrix is obtained as
+\begin{equation} \label{eq:R_fromG}
+    \bR = \bR_\HFB + \Delta \bR
+\end{equation}
+This strategy is advantageous because $\Delta \bG(\ii\omega)$ decays as $(\ii\omega)^{-3}$, which significantly improves the convergence of the numerical integration along the imaginary axis.
+
+From the updated $\bR$, we extract the normal density matrix $\bD$ and verify its trace to determine whether the chemical potential $\mu$ must be adjusted. 
+If necessary, $\mu$ is refined (for example, using the bisection method~\cite{burden1997numerical}) while keeping $\bD$, $\bkappa$, and $\bSig_\text{c}(\ii\omega)$ fixed, since only the Hamiltonian $\bH$ depends explicitly on $\mu$. 
+Equation~\eqref{eq:Dyson_w} is then used to recompute $\bG(\ii\omega)$ and the corresponding densities.
+
+Once the trace condition for $\bD$ is satisfied, the updated $\bD$ and $\bkappa$ (extracted from $\bR$) are employed to recompute the Fock matrix $\bF$ and the pairing matrix $\bDelta$ according to Eqs.~\eqref{eq:Fock} and \eqref{eq:Delta}. 
+These matrices define a new Hamiltonian $\bH$, which is subsequently used to construct an updated $\bG(\ii\omega)$ [via Eq.~\eqref{eq:Dyson_w}] and a new $\bR$ (with further adjustment of $\mu$ if required).
+
+This self-consistent cycle is repeated until the change in $\bG(\ii\omega)$ and/or $\bR$ between successive iterations falls below a predefined convergence threshold $\varpi_1$. 
+Only once $\bG(\ii\omega)$ and/or $\bR$ have converged can the inverse Fourier transform be applied to obtain the imaginary-time propagator $\bG(\ii\tau)$.
+However, this transformation again presents numerical challenges due to the slow asymptotic decay of $\bG(\ii\omega)$. 
+For this reason, it is preferable to perform the transformation on the difference
+\begin{equation}
+    \Delta\bG (\pm\ii\tau_\kappa) \approx  \ii \sum ^{N_\omega} _\iota \left[ \eta^{\cos}_{\iota,\kappa} \Re \left[ \Delta\bG (\ii\omega_\iota)\right] \mp \eta^{\sin}_{\iota,\kappa} \Im \left[ \Delta\bG (\ii\omega_\iota)\right]\right] 
+        \label{eq:DGtP_from_DGw}
+\end{equation}
+where $\eta^{\cos}_{\iota,\kappa}$ and $\eta^{\sin}_{\iota,\kappa}$ denote the cosine and sine quadrature weights generated by the \texttt{greenX} library (see Appendix~\ref{app:grids}).
+
+The correlated Gorkov propagator in imaginary time is then reconstructed as
+\begin{equation} \label{eq:Ggorkov_from_itau_1}
+	\bG (\pm\ii\tau_\kappa)=\bG_0 (\pm\ii\tau_\kappa)+\Delta\bG (\pm\ii\tau_\kappa)   
+\end{equation}
+By working with $\Delta\bG$ rather than $\bG$ directly, the improved high-frequency decay ($\sim \omega^{-3}$) ensures better numerical stability and accuracy in the transformation between the imaginary-frequency and imaginary-time domains.
+
+The correlated propagator is subsequently employed to construct updated quantities $\bchi_0$, $\bW_p$, and $\bSig_\text{c}(\ii\omega)$ for the next macro-iteration.
+The self-consistent cycle is terminated when the change in $\bG(\ii\omega)$ and/or $\bR$ between two consecutive macro-iterations falls below a predefined threshold, $\varpi_2$.
+The complete Bogoliubov sc$GW$ procedure is summarized in Algorithm~\ref{alg:algo_bscgw}. 
+To accelerate convergence and enhance numerical stability, a direct inversion in the iterative subspace (DIIS) scheme~\cite{pulay1980convergence} is applied to both $\bR$ and $\bG(\ii\tau)$ throughout the self-consistent cycle.
+
+Finally, regarding the computational cost of the Bogoliubov sc$GW$ method, the principal bottleneck arises from the matrix inversion required to construct $\bchi(\ii\tau)$, which leads to a formal scaling of $\order*{M^6}$ with respect to the system size $M$. 
+Likewise, the construction of $\bW(\ii\omega)$, obtained as the product of $\bchi(\ii\omega)$ and the bare interaction matrix $\bv$, exhibits the same formal scaling.
+It is well established, however, that the use of density fitting (or resolution-of-the-identity) techniques can substantially reduce the cost of these operations to an effective cubic scaling with system size~\cite{whitten1973coulombic,duchemin2021cubic,wilhelm2021low,shishkin2007self,forster2021low,yeh2022fully}. 
+This reduction represents a key practical advantage and significantly enhances the applicability of the method to larger systems.
+In the present work, our in-house implementation does not employ density fitting. 
+Consequently, the reported calculations follow the formal $\order*{M^6}$ scaling of the underlying algorithm.
+
+\begin{algorithm}[H]
+\begin{algorithmic}
+	\Procedure{Bogoliubov sc$GW$}{$\bU$,$\bV$,$\beps$,$\mu$}
+		% Initialization
+		\State Get $\eta_\kappa,\eta^{\cos}_{\kappa,\iota},\eta^{\sin}_{\kappa,\iota},\eta^{\cos}_{\iota,\kappa},\eta^{\sin}_{\iota,\kappa},\tau_k,\omega_k$ from \texttt{greenX}  
+		\State Construct $\bG_0(\ii\omega_\iota)$, $\bG_0(\ii\tau_\kappa)$, and $\bR_{\HFB}$ from $\bU$, $\bV$, and $\beps$ 
+		\State $\bR^{(0)} \gets \bR_{\HFB}$
+		\State Compute $\bD^{(0)}$, $\bkappa^{(0)}$ from $\bR^{(0)}$
+		\State $i \gets 0$
+		\While{$\max{\abs{\bG^{(i)}(\ii\tau_\kappa)- \bG^{(i-1)}(\ii\tau_\kappa)}} > \varpi_1$}
+			\State $i \gets i+1$
+			\State Compute $\bchi_0(\ii\tau)$: $\forall \kappa, \ \bchi_0(\ii\tau_\kappa) \gets \bG^{(i-1)}(\ii\tau_\kappa) $ [see Eq.~\eqref{eq:xo_real}]
+			\State Fourier transform $\bchi_0$: $\forall \iota, \ \bchi_0(\ii\omega_\iota) \gets \bchi_0(\ii\tau_\kappa)$
+			\State Compute $\bchi(\ii\omega)$: $\forall \iota, \ {\bchi}(\ii\omega_\iota) \gets (\bI-\bchi_0(\ii\omega_\iota) \cdot \bV)^{-1} \cdot \bchi_0(\ii\omega_\iota)$
+			\State Evaluate $E_\text{c}^{\GM}$ from ${\bchi}(\ii\omega_\iota)$ and ${\bchi_0}(\ii\omega_\iota))$ [see Eq.~\eqref{eq:GMc}] 
+			\State Compute $\bW_p(\ii\omega)$: $\forall \iota, \ \bW_p(\ii\omega_\iota) \gets \bv \cdot {\bchi}(\ii\omega_\iota)\cdot\bv$ 
+			\State Inverse Fourier transform $\bW_p$: $\forall \kappa, \ \bW_p(\ii\tau_\kappa)  \gets \bW_p(\ii\omega_\iota) $ 
+			\State Compute $\bSig_\text{c}(\ii\tau)$: $\forall \kappa, \ \bSig_\text{c}(\ii\tau_\kappa) \gets ( \bG^{(i-1)}(\ii\tau_\kappa),\bW_p(\ii\tau_\kappa))$ 
+            \State [see Eqs.~\eqref{eq:Sigma_he_c}--\eqref{eq:Sigma_eh_c}]
+			\State Fourier transform $\bSig_\text{c}$: $\forall \iota, \ \bSig_\text{c}(\ii\omega_\iota) \gets \bSig_\text{c}(\ii\tau_\kappa) $ 
+			\State $j \gets 0$
+			\While{$\max{\abs{\bR^{(j)}- \bR^{(j-1)}}} > \varpi_2$}
+				\State $j \gets j+1$
+				\State Construct $\bH$ from $\bR^{(j-1)}$ and $\mu$
+				\State Compute $\bG^{(i)}(\ii\omega)$: $\forall \iota, \ \bG^{(i)}(\ii\omega_\iota) \gets (\bH ,\bSig_\text{c}(\ii\omega_\iota))$ 
+                \State [see Eq.~\eqref{eq:Dyson_w}]
+				\State Evaluate $\bR^{(j)}$ from $\bG^{(i)}(\ii\omega_\iota)$ [see Eqs.~\eqref{eq:DR_from_DG} and \eqref{eq:R_fromG}]
+				\State Compute $\bD^{(j)}$ and $\bkappa^{(j)}$ from  $\bR^{(j)}$
+				\If{$ \abs{\Tr[ \bD^{(j)}]- 2N} > \varpi_2$} 
+					\State Apply the bisection method to optimize $\mu$ in $\bH$
+                    \State(This optimization also updates $\bG^{(i)}(\ii\omega_\iota)$ and $\bR^{(j)}$)
+				\EndIf
+				\State Apply DIIS to $\bR^{(j)}$ with error $\abs{\bR^{(j)} - \bR^{(j-1)}}$ 
+			\EndWhile 
+			\State Inverse Fourier transform $\bG^{(i)}$: $\forall \kappa, \ \bG^{(i)}(\ii\tau_\kappa) \gets \bG^{(i)}(\ii\omega_\iota)$ 
+            \State [see Eq.~\eqref{eq:Ggorkov_from_itau_1}]
+			\State Apply DIIS to $\bG^{(i)}(\ii\tau_\kappa)$ with error $\abs{\bG^{(i)}(\ii\tau_\kappa)- \bG^{(i-1)}(\ii\tau_\kappa)}$
+		\EndWhile 
+		\State Evaluate $E_{\HFB}$ using $\bD^{(j)}$ and $\bkappa^{(j)}$
+		\State \Return $E_\HFB$, $E^{\GM}_\text{c}$, $\bG$, and $\bR$
+	\EndProcedure
+\end{algorithmic}
+\caption{Bogoliubov self-consistent $GW$}
+\label{alg:algo_bscgw}
+\end{algorithm}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Numerical examples}
+\label{sec:results}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+We assess the Bogoliubov sc$GW$ and scGF2 methods on the attractive Hubbard model, a minimal lattice model of fermions interacting through an on-site attraction. 
+Despite its simplicity, it captures the essential physics of fermion pairing, including the crossover from BCS pairing of long-range Cooper pairs to the Bose--Einstein condensation of tightly bound pairs, which is relevant for superconductors, ultracold Fermi gases, and nuclear systems~\cite{micnas1990superconductivity,strinati2018bcs,hartke2023direct}. 
+In the electronic context, it provides a minimal yet nontrivial description of a singlet $s$-wave superconductor in its ground state~\cite{lieb1989two,scalettar1989phase,moreo1991two,singer1998phase,goto2025superconductivity,karlsson2026}, while in nuclear physics its extended version has been used as a simple lattice model of nucleon matter treated at the HFB level~\cite{abe2004mean}. 
+The model has also become a standard testbed for many-body methods designed for attractive interactions, including quantum Monte Carlo formulations that explicitly break $U(1)$ symmetry~\cite{shi2017many} and $GW$-based approaches~\cite{xiong2025application}. 
+Being free of the specifics of any given material or nuclear force, it allows us to isolate the performance of the method itself for generic attractive fermionic interactions, and, for small clusters, FCI provides reference results. 
+The Hamiltonian reads
+\begin{equation}
+    \hH=-t \sum_{\sigma=\downarrow,\uparrow}\sum_{\expval{\vartheta \nu}} ( \cre{a}{\vartheta \sigma}\anh{a}{\nu\sigma}  + \text{h.c.} ) +U \sum_{\nu} \hat{n}_{\nu\uparrow} \hat{n}_{\nu\downarrow}
+\end{equation}   
+where $\vartheta$ and $\nu$ label lattice sites (i.e., an orthonormal site basis), $\expval{\vartheta\nu}$ denotes nearest-neighbor pairs (including periodic boundary conditions), $t$ is the hopping amplitude, $\hat{n}_{\nu\sigma}=\cre{a}{\nu\sigma}\anh{a}{\nu\sigma}$ is the number operator, and $U<0$ is the attractive on-site interaction.
+The two lattices considered in this work are depicted in Fig.~\ref{fig:lattices}.
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.62\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{4x4_hubbard}
+        \caption{$4\times4$ lattice}
+        \label{fig:4x4_lattice}
+    \end{subfigure}
+    \par\medskip
+    \begin{subfigure}{\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{2x8_hubbard}
+        \caption{$2\times8$ lattice}
+        \label{fig:2x8_lattice}
+    \end{subfigure}
+	\caption{Schematic representation of the (a) $4\times4$ and (b) $2\times8$ Hubbard lattices with periodic boundary conditions (dotted lines). 
+	The parameter $t$ denotes the nearest-neighbor hopping amplitude between lattice sites, while $U$ represents the on-site interaction between fermions of opposite spin (attractive in the present work). 
+	Blue and red arrows depict spin-up and spin-down fermions, respectively.}
+	\label{fig:lattices}
+\end{figure}
+
+Because both $t$ and $U$ are real, the BCS ground-state wavefunction may be chosen real. Consequently, the eigenvectors of the Bogoliubov Hamiltonian $\bH$, and thus the matrices $\bU$ and $\bV$ entering the Bogoliubov transformation, can also be taken real. 
+The normal and anomalous density matrices are therefore real as well and are naturally expressed in the site basis.
+
+For this model, the interaction matrix elements simplify considerably. 
+In the site basis, they reduce to
+\begin{equation}
+    v_{\gamma \zeta,\vartheta \nu} = U \delta_{\vartheta \nu} \delta_{\nu \gamma} \delta_{\gamma \zeta} 
+\end{equation}
+where $\delta_{\mu\nu}$ denotes the Kronecker delta. The independent-particle polarizability $\boldsymbol{\chi}_0$ is likewise expressed in the site basis, following Eq.~\eqref{eq:xo_real}.
+Atomic units are used throughout.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{The 4$\times$4 and 2$\times$8 lattice Hubbard models}
+\label{sec:4_4}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We consider two attractive Hubbard lattices with 16 sites and periodic boundary conditions: a $4\times4$ and a $2\times8$ lattice (see Fig.~\ref{fig:lattices}). 
+The $4\times4$ lattice has already been used for this purpose by Ref.~\cite{shi2017many}. 
+The $2\times8$ lattice has the same number of sites but a different geometry, which allows us to probe the sensitivity of the results to the lattice topology. 
+
+In Ref.~\cite{shi2017many}, calculations were performed in the strong-coupling regime for doped systems away from half-filling, so in this work we also target cases away from half-filling with total spin projection $S_z = 0$. 
+FCI results are available for these systems, providing the reference against which we benchmark the Bogoliubov sc$GW$ and scGF2 methods. 
+
+In all calculations, we consider $2N=10$ electrons in the $4\times4$ lattice and $2N=6$ electrons in the $2\times8$ lattice. 
+These fillings are chosen so that, when the HF orbitals are populated, the highest occupied shell is completely filled, which yields a closed-shell reference with a large HOMO--LUMO gap and ensures that restricted HF (RHF) is able to describe these systems. 
+This also allows us to compare the Bogoliubov methods with their non-Bogoliubov counterparts. 
+This is illustrated in Table~\ref{tab:orbital_shells}, which reports the HF orbital energies at $U/t=-2$ grouped by degenerate shells. 
+In the $4\times4$ lattice, the lowest nondegenerate orbital and the following fourfold-degenerate shell (five spatial orbitals in total) accommodate exactly the 10 electrons, while the next (sixfold-degenerate) shell lies $2.0$~a.u. higher in energy. 
+Similarly, in the $2\times8$ lattice, the lowest nondegenerate orbital and the following twofold-degenerate shell (three spatial orbitals in total) accommodate exactly the 6 electrons, and the next (threefold-degenerate) shell lies about $1.4$~a.u. higher. 
+As a curiosity, the HOMO--LUMO gap of these closed-shell RHF solutions does not depend on $U/t$, since the interaction only shifts all the orbital energies by a constant, and it coincides with the noninteracting gap: $2t$ (\SI{54.423}{\electronvolt}) for the $4\times4$ lattice and $\sqrt{2}\,t$ (\SI{38.483}{\electronvolt}) for the $2\times8$ lattice, with $t=1$~a.u. 
+
+\begin{table}
+	\caption{HF orbital energies (in a.u.) at $U/t=-2$ for the $4\times4$ lattice with $2N=10$ and the $2\times8$ lattice with $2N=6$, grouped by degenerate shells. 
+	The shells that are occupied in the closed-shell reference are marked with an asterisk.}
+	\label{tab:orbital_shells}
+  \begin{ruledtabular}
+  \begin{tabular}{lcr}
+   Lattice & Degeneracy & \multicolumn{1}{c}{Orbital energy} \\ \hline
+   $4\times4$ & 1$^*$ & $-4.62500$ \\
+   & 4$^*$ & $-2.62500$ \\
+   & 6 & $-0.62500$ \\
+   & 4 & $1.37500$ \\
+   & 1 & $3.37500$ \\ \hline
+   $2\times8$ & 1$^*$ & $-3.37500$ \\
+   & 2$^*$ & $-2.78921$ \\
+   & 3 & $-1.37500$ \\
+   & 2 & $-0.78921$ \\
+   & 2 & $0.03921$ \\
+   & 3 & $0.62500$ \\
+   & 2 & $2.03921$ \\
+   & 1 & $2.62500$ \\
+  \end{tabular}
+  \end{ruledtabular}
+\end{table}
+
+In our implementation (see Algorithm~\ref{alg:algo_hfb}), the determination of the BCS state via the HFB method is preceded by a restricted HF calculation to obtain the canonical orbitals as well as the corresponding single-particle energies. 
+After the HF step, fractional occupation numbers are generated using a Fermi--Dirac distribution at different temperatures. 
+In practice, increasing the effective pairing strength leads to an enhancement of the anomalous density. 
+The magnitude of the latter is quantified as $\norm{\bkappa}^2=\Tr[\bkappa^\dagger \cdot \bkappa]$, which we evaluate in the site basis. 
+
+Recalling that the HFB wavefunction can be expressed as a linear combination of RHF determinants containing an even number of electrons, one can rationalize the uniform character of both the normal and anomalous densities obtained at the HFB level. 
+In the attractive Hubbard model, when the interaction strength $U$ becomes sufficiently negative, it becomes energetically favorable for electrons to form pairs, as the gain in interaction energy outweighs the associated kinetic-energy cost. 
+These pairs are not localized on specific sites but instead tend to delocalize over the lattice. 
+Such delocalization minimizes the kinetic-energy contribution, which would otherwise increase upon localization. 
+As a consequence, both the electron and pairing densities become spatially uniform across the lattice.
+
+Next, after completing the HFB calculation, we proceed with the Bogoliubov sc$GW$ and scGF2 procedures. 
+The imaginary-time and imaginary-frequency grids are constructed using $N_\tau = N_\omega = 30$ points, together with a regularization parameter of \num{d-5} in the \texttt{greenX} library. In principle, the parameters $e_\text{min}$ and $e_\text{max}$ required by the library, which define the frequency and time ranges, depend on the specific system. In standard $G_0W_0$ and qs$GW$ calculations, $e_\text{min}$ is typically set equal to the gap energy and $e_\text{max}$ to the largest occupied-virtual energy difference, which ensures accurate Fourier transforms of the polarizability~\cite{duchemin2021cubic,van2006quasiparticle}. However, in the fully self-consistent $GW$ framework, the Fourier transforms of the Green's function are also required, where the lowest exponential decay [see, for example, Eq.~\eqref{eq:G_he_t_im}] corresponds to that of the highest occupied single-particle state. For this reason, $e_\text{min}$ is more appropriately chosen as the energy of half the gap value in sc$GW$, after aligning the energy of the single-particle states with respect to the Fermi level. To cover all ranges of energies needed in this study, we have set $e_\text{min}=3.0$ and $e_\text{max}=20.0$ for all systems. With these grid settings, the numerical integration errors remain below \num{5d-3}. Based on our experience, this level of accuracy represents the minimum threshold required to obtain stable and internally consistent results. Finally, we emphasize that the same algorithm, including the adjustment of the chemical potential $\mu$ during the self-consistent cycle, was used for all the self-consistent Green's-function methods considered (sc$GW$, scGF2, and their Bogoliubov counterparts), and that this adjustment was essential to ensure numerical stability and to enforce the correct particle number. The Bog.\ CCSD calculations were performed with the implementation developed by Chan and co-workers~\cite{cui2025ab}, whereas for Bog.\ scGF2 we use the equations provided in the Supporting Information to build the self-energy, following the same algorithm as for Bogoliubov sc$GW$ (see Algorithm~\ref{alg:algo_bscgw}).
+
+Figure~\ref{fig:aU}(a) and~(b) shows the error in the total energy with respect to FCI, $\Delta E = E - E_\text{FCI}$, as a function of $U/t$ for the $2\times8$ and $4\times4$ lattices, respectively. 
+In addition to HF, HFB, and Bogoliubov sc$GW$, we add other methods for comparison, namely MP2, scGF2, sc$GW$, and CCSD, together with their Bogoliubov counterparts (Bog.\ MP2, Bog.\ scGF2, Bog.\ sc$GW$, and Bog.\ CCSD). 
+Among them, Bog.\ CCSD and Bog.\ scGF2 are the only ones with a good performance in the range of $U/t$ values employed, the latter up to $\abs{U/t} \approx 4$. 
+
+The curves of the two lattices are very similar and differ mainly in scale, the errors being larger for the $4\times4$ lattice; despite their different topology and number of electrons, this suggests that neither the filling nor the geometry is the dominant factor. 
+The HF error grows monotonically with the attraction (2.9 and 4.0~a.u. at $U/t=-5$), whereas HFB coincides with HF until pairing sets in at $U/t \approx -2.7$ and then lowers the error, which nevertheless remains sizeable (0.9 and 1.3~a.u. at $U/t=-5$). 
+Both sc$GW$ and Bog.\ sc$GW$ overestimate the correlation energy, yielding energies below FCI with errors that grow rapidly with the attraction and are larger for Bog.\ sc$GW$, up to $-5.4$ and $-11.5$~a.u. at $U/t=-5$ (sc$GW$ could only be converged up to $U/t \approx -4$). 
+The scGF2 and Bog.\ scGF2 energies are almost identical down to $U/t \approx -4$, and the Bogoliubov version improves only at stronger attractions, where its error grows to 0.7 and 0.8~a.u. at $U/t=-5$. 
+Standard CCSD is very accurate at moderate attractions but becomes erratic for $U/t \lesssim -4.5$, while Bog.\ CCSD is essentially exact for $U/t \gtrsim -2.5$ and its error grows smoothly up to about 0.5~a.u. at $U/t=-5$. 
+In summary, Bog.\ sc$GW$ is not reliable for these systems, whereas Bog.\ scGF2 and Bog.\ CCSD are. 
+
+\begin{figure*}[t]
+\centering
+ \begin{subfigure}{0.45\linewidth}
+    \includegraphics[width=1.0\linewidth]{6e_DE_vs_U}
+    \caption{$2\times8$, $2N=6$}
+\end{subfigure}
+\hfill 
+\begin{subfigure}{0.45\linewidth}
+    \includegraphics[width=1.0\linewidth]{10e_DE_vs_U}
+    \caption{$4\times4$, $2N=10$}
+\end{subfigure}
+\par\medskip
+ \begin{subfigure}{0.45\linewidth}
+    \includegraphics[width=1.0\linewidth]{6e_Norm_vs_U}
+    \caption{$2\times8$, $2N=6$}
+\end{subfigure}
+\hfill 
+\begin{subfigure}{0.45\linewidth}
+    \includegraphics[width=1.0\linewidth]{10e_Norm_vs_U}
+    \caption{$4\times4$, $2N=10$}
+\end{subfigure}
+    \caption{Error in the total energy with respect to FCI, $\Delta E = E - E_\text{FCI}$ [(a) and (b)], and magnitude of the anomalous density, $\norm{\bkappa}^2$ [(c) and (d)], versus $U/t$ for the $2\times8$ lattice with $2N=6$ [(a) and (c)] and the $4\times4$ lattice with $2N=10$ [(b) and (d)]. 
+    The horizontal line in (a) and (b) marks the FCI reference ($\Delta E = 0$).}
+	\label{fig:aU}
+\end{figure*}
+
+Figure~\ref{fig:aU}(c) and~(d) shows the magnitude of the anomalous density. 
+Since the exact ground state of a finite system is an eigenstate of the particle-number operator, $\bkappa=\bO$ identically on any of our clusters, not merely small; a nonzero $\norm{\bkappa}^2$ therefore does not measure an error with respect to a small but nonzero exact value, but instead reflects the extent to which a given Bogoliubov method relies on symmetry breaking, i.e., on artificially admixing different particle-number sectors, to capture correlation effects. 
+The HFB solution becomes paired only for $U/t \lesssim -2.7$, and $\norm{\bkappa}^2$ then grows steeply, reaching 1.7 and 2.1 at $U/t=-5$ for the $2\times8$ and $4\times4$ lattices, respectively. 
+Bog.\ sc$GW$ shifts the onset to $U/t \approx -2.2$, but for $U/t \lesssim -3.4$ it yields a smaller $\norm{\bkappa}^2$ than HFB (about 1.1 and 1.2 at $U/t=-5$, i.e., a reduction of 35--45\%), which can be interpreted as a partial removal of the mean-field character of HFB, although, as seen above, this does not translate into more accurate energies. 
+Bog.\ scGF2 keeps $\bkappa=\bO$ until $U/t \approx -3.9$ ($-4.3$) in the $2\times8$ ($4\times4$) lattice, consistent with its energies being almost identical to those of scGF2 in Fig.~\ref{fig:aU}(a) and~(b) up to that point, and then $\norm{\bkappa}^2$ grows rapidly. 
+Finally, Bog.\ CCSD, despite providing the most accurate energies, yields the largest $\norm{\bkappa}^2$ at strong coupling (2.4 and 2.3 at $U/t=-5$), even above HFB, and a small finite value (0.06--0.09) already at weak coupling. 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Discussion}
+\label{sec:discussions}
+
+Our results show that Bogoliubov sc$GW$ performs poorly for fermionic systems with attractive interactions: it overestimates the correlation energy, yielding total energies far below the FCI ones, whereas Bogoliubov scGF2, obtained with the same algorithm, remains accurate for stronger attractions. 
+This suggests the importance of the exchange and \titou{ladder (particle-particle)} contributions that are absent in the $GW$ self-energy. 
+While a Bogoliubov $G_0W_0$ approach could already provide corrections to quasiparticle energies, the fully self-consistent treatment offers significantly richer information, namely correlated density matrices, the effect of correlation on pairing (through the anomalous density), and total energies, which is what allows us to expose these shortcomings. 
+Bogoliubov scGF2, in contrast, is accurate over a wide range of attractions and, to the best of our knowledge, is applied here for the first time to an electronic attractive model. 
+Being a self-consistent Green's function method that is already a mainstay for semimagic nuclei~\cite{soma2011ab,soma2020self}, that can be systematically improved, and that is formally cheaper than Bogoliubov CCSD~\cite{helgaker2013molecular,neuhauser2017stochastic} (which has already been applied to electronic superconductors~\cite{cui2025ab}), it represents a promising route toward \textit{ab initio} studies of real superconductors and other fermionic systems with attractive interactions. 
+
+These findings are in line with previous $GW$-based studies of superconductivity. 
+For a bare vertex, self-consistent $GW$ is equivalent to the phonon-renormalized Migdal--Eliashberg theory~\cite{cui2026self,marsiglio2020eliashberg}, and $GW$ has indeed been employed in combination with Eliashberg theory~\cite{davydov2018coulomb,akashi2025uniform,margine2013anisotropic}. 
+Recent finite-temperature normal-state sc$GW$ calculations of the pairing instability of doped SrTiO$_3$~\cite{cui2026self} solve a linearized gap equation from the normal state and therefore do not access the energies and anomalous densities of the superconducting state; even so, the computed onsets remain about an order of magnitude above the measured transition temperature, with vertex corrections singled out as the leading missing ingredient. 
+Bogoliubov sc$GW$ can be viewed as the symmetry-broken (Nambu--Gorkov) extension of this vertex-free framework, and its poor performance here is consistent with the limited range of validity of Eliashberg-type theories~\cite{chubukov2020eliashberg}, which suggests caution when they are used at strong coupling without vertex corrections. 
+Similarly, self-consistent $GW$ in Nambu space has been benchmarked against determinant quantum Monte Carlo for the three-dimensional attractive Hubbard model at finite temperature, where it performs reasonably in the normal phase but overestimates the gap and the order parameter in the superconducting phase~\cite{xiong2025application}. 
+That study targets the thermodynamic limit of a macroscopic three-dimensional lattice at finite temperature, in order to extract a genuine phase transition and critical exponents, whereas the present work benchmarks zero-temperature total energies and density matrices on small clusters against exact FCI results; the two studies therefore probe different regimes, and the agreement between their qualitative conclusions and ours should be read as a consistency check on the reliability of Bogoliubov sc$GW$, rather than a quantitative comparison. 
+To the best of our knowledge, however, its zero-temperature performance in terms of total energies and density matrices, judged against exact FCI results and compared with beyond-$GW$ self-energies, had not been systematically assessed. 
+
+The second-order Gorkov self-energy is not new in nuclear physics: the fully self-consistent formalism of Ref.~\cite{soma2011ab} corresponds to our Bogoliubov scGF2, formulated in the energy domain for finite nuclei with two-nucleon interactions, and it is a cornerstone of \textit{ab initio} calculations of semimagic nuclei~\cite{soma2020self}. 
+The Gorkov formalism was introduced there precisely because expansions around a non-superfluid reference break down in the presence of Cooper instabilities~\cite{soma2011ab}, which mirrors the deterioration of the standard (non-Bogoliubov) methods that we observe at strong attraction. 
+The nuclear experience with this truncation is also consistent with our findings: second order gives a qualitatively good account of total energies and already converges charge radii, whereas the third-order truncation, which resums particle-particle/hole-hole and particle-hole ladders, is deemed necessary for accurate total energies~\cite{soma2020self}, and the estimated many-body uncertainty increases from soft to harder interactions~\cite{soma2020self}, in line with the growing error of Bogoliubov scGF2 for $\abs{U/t} \gtrsim 4$. 
+Moreover, early \textit{ab initio} applications in nuclear physics relied on particle-particle ladder resummations to tackle the strong short-range components of the nucleon-nucleon interaction, whereas ring resummations, as in $GW$, are typically employed to describe the long-range Coulomb interaction~\cite{soma2011ab,soma2020self}, which suggests why Bogoliubov sc$GW$ performs poorly for the contact attraction of the Hubbard model. 
+Finally, the energy-domain formulation used in nuclear calculations suffers from a growth of the number of poles at each self-consistent iteration, which requires Krylov projections~\cite{soma2011ab,soma2020self}, whereas the imaginary-time and imaginary-frequency formulation used here does not suffer from this problem. 
+
+The imaginary-time and imaginary-frequency formalism employed here, also used in several recent sc$GW$ implementations for numerical efficiency~\cite{pokhilko2021evaluation,pokhilko2025tensor,kutepov2017ground,kutepov2017self,abraham2024relativistic,cui2026self} and in finite-temperature Nambu-space $GW$ calculations for the attractive Hubbard model~\cite{xiong2025application}, has the advantage that the algorithm summarized in Algorithm~\ref{alg:algo_bscgw} is not restricted to the $GW$ approximation and can be readily adapted to alternative self-energy approximations. 
+As we have shown here, replacing the $GW$ self-energy with the second-order (GF2) one~\cite{soma2020self,soma2011ab} naturally leads to the Bogoliubov scGF2 method, whose equations are given in the Supporting Information. 
+The same flexibility opens a path beyond both the $GW$ and GF2 approximations: more sophisticated approaches, including self-energies with vertex corrections~\cite{pokhilko2025tensor,kutepov2021electronic,wen2024comparing}, which have likewise been singled out as the leading missing ingredient of vertex-free $GW$ pairing kernels~\cite{cui2026self}, or the third-order algebraic diagrammatic construction schemes already used in nuclear physics~\cite{soma2020self}, can be incorporated, providing a controlled pathway to improve the description of correlations and enhancing the predictive power of the self-consistent scheme. 
+This constitutes a significant advantage over Bogoliubov Kohn--Sham density-functional approximations~\cite{reho2024density,luders2005ab}, where the accuracy depends on the availability of suitably tailored approximate density functionals. 
+
+Furthermore, access to total energies enables the evaluation of response properties through energy gradients, such as electron-phonon couplings in superconductors. 
+These quantities may be incorporated into iterative schemes to refine effective attractive interactions. 
+Importantly, such gradients can be obtained from the correlated density matrices, as discussed in Ref.~\cite{pokhilko2021evaluation}. 
+Moreover, since imaginary-time implementations are often used at finite temperature, calculations across a range of temperatures may provide access to thermal properties, such as the critical temperatures of pairing transitions, although finite-temperature calculations complicate direct comparisons with zero-temperature results. 
+
+The attractive Hubbard model used in this work does not only represent electronic systems: as a minimal model of fermions with a local attraction, it is general enough to gauge the performance of the method in other fields where such interactions play a central role, such as nuclear physics~\cite{abe2004mean} and ultracold Fermi gases~\cite{strinati2018bcs,hartke2023direct}. 
+In nuclear physics, in particular, Hartree--Fock--Bogoliubov theory is widely used to describe pairing correlations and nuclear superfluidity~\cite{soma2011ab,soma2020self,ring2004nuclear,bender2003self}. 
+Our results, therefore, provide a first indication of the performance that can be expected from Bogoliubov self-consistent Green's-function methods in these fields, and the present framework, in particular with self-energies beyond $GW$, could be applied to nuclear systems within a fully self-consistent Green's-function approach, potentially providing new insights into correlated paired systems. 
+
+Although the present work has focused on spin-unpolarized systems, the Bogoliubov sc$GW$ and scGF2 frameworks can be straightforwardly generalized to spin-polarized calculations. 
+They can also be extended to the relativistic regime, where single-particle states are described by spinors (typically two-component spinors~\cite{dyall2007introduction}) and the HFB Hamiltonian is modified accordingly (see, for example, Eq.~(A4) of Ref.~\cite{reho2024density}). 
+The inclusion of spin-orbit coupling is particularly appealing, as it has been suggested to play a nontrivial role in certain unconventional superconductors~\cite{gastiasoro2020anisotropic}. 
+These extensions, therefore, open promising perspectives for studying more complex fermionic systems, including superconducting materials.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this work, we have evaluated the Bogoliubov sc$GW$ and scGF2 methods, implemented within an imaginary-time and imaginary-frequency framework to enable an efficient and stable optimization of the Gorkov propagator. 
+The methods have been assessed against FCI results using the attractive Hubbard model, which provides a minimal setting for pairing correlations between fermions, as found in superconductors and nuclei.
+
+Our results show that Bogoliubov sc$GW$ performs poorly. 
+It overestimates the correlation energy, yielding total energies well below the exact ones, with errors that grow rapidly with the attractive interaction and that, at strong coupling, are larger in magnitude than those of the HFB mean-field solution. 
+Although it reduces the anomalous density with respect to HFB, this does not translate into more accurate energies. 
+Bogoliubov scGF2, obtained with the same algorithm by simply replacing the self-energy, remains instead accurate up to $\abs{U/t} \approx 4$, while Bogoliubov CCSD remains accurate over the whole range considered, which suggests the crucial role of exchange and ladder (particle-particle) contributions, absent in the $GW$ self-energy, for these systems within many-body perturbation theory.
+
+These results discourage the use of Bogoliubov sc$GW$ for fermionic systems with attractive interactions and identify Bogoliubov scGF2 as a promising fully self-consistent Green's-function framework for the \textit{ab initio} study of real superconductors, at a formal cost lower than that of Bogoliubov CCSD, which has already been applied to electronic superconductors~\cite{cui2025ab}. 
+The flexibility of the present imaginary-time implementation makes it straightforward to go beyond second order, for instance with third-order or vertex-corrected self-energies, which should extend the accuracy of Bogoliubov scGF2 to stronger attractions, and the application of Bogoliubov scGF2 to more realistic systems, including superconducting materials and nuclei, constitutes a natural direction for future work.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{acknowledgments}
+This project has received funding from the European Research Council (ERC) under the European Union's Horizon 2020 research and innovation program (Grant agreement no. 863481). 
+The authors thank Carlos Mejuto-Zaera for fruitful discussions. 
+MRM also thanks Ivan Duchemin for the insightful discussions and helpful numerical comparisons. 
+\end{acknowledgments}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\appendix
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{The Hartree--Fock--Bogoliubov Algorithm}
+\label{app:hfb_algo}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We begin the implementation by incorporating the HFB method for spin-unpolarized systems with real-valued single-particle states. 
+The HFB calculation is initialized from a preceding spin-unpolarized (restricted) HF computation, which provides a set of canonical orbitals used as the starting point of the HFB procedure.
+From these canonical orbitals, we generate fractional occupation numbers using a Fermi-Dirac distribution constructed from the HF orbital energies, $\eps_p^{\HF}$, a trial electronic temperature $T$, and a chemical potential $\mu$ adjusted to reproduce the target particle number $\expval{2N}$
+\begin{equation}
+	n_p = \frac{1}{1+\exp\qty[\qty(\eps^{\HF}_p-\mu)/T]}
+\end{equation}
+This procedure provides a smooth initial guess for the occupation pattern and facilitates convergence of the subsequent HFB iterations.
+
+The occupation numbers are first used to construct an initial guess for the normal density matrix, $\bD^{(0)}$, and, through Eq.~\eqref{eq:an_den_rel}, for the anomalous density, $\bkappa^{(0)}$. 
+From these quantities, the initial HFB Hamiltonian, $\bH^{(0)}$, is built and diagonalized, yielding the quasiparticle eigenvectors $\bU^{(0)}$ and $\bV^{(0)}$. 
+These eigenvectors are then employed to construct the generalized density matrix $\bR^{(1)}$, from which updated densities $\bD^{(1)}$ and $\bkappa^{(1)}$ are obtained for the next iteration.
+Convergence is assessed through the commutator between the Hamiltonian and the generalized density matrix, using the criterion $\comm*{\bH^{(i)}}{\bR^{(i-1)}} < \varpi_3$, with $\varpi_3 = \num{d-8}$.
+It is important to emphasize that the Hamiltonian $\bH$ depends explicitly on the chemical potential $\mu$. 
+Consequently, $\mu$ must be readjusted whenever the updated eigenvectors $\bU^{(i)}$ and $\bV^{(i)}$ produce a density satisfying $\Tr[\bD^{(i)}] \neq 2N$. 
+The chemical potential is efficiently optimized using the bisection method~\cite{burden1997numerical}, with a tolerance $\varpi_4$ of \num{d-8} on the deviation from the target value $2N$.
+
+A schematic overview of the complete HFB procedure is provided in Algorithm~\ref{alg:algo_hfb}.
+
+\begin{algorithm}[H]
+\begin{algorithmic}
+\Procedure{HFB}{$\bD_{\HF}$}
+	\State Determine $\bD^{(0)}$, $\bkappa^{(0)}$, and $\mu$ from Fermi distribution at $T$
+	\State Compute $\bR^{(0)}$ and $\bH^{(0)}$ from $\bD^{(0)}$, $\bkappa^{(0)}$ and $\mu$
+	\State $i \gets 0$
+	\While{$ \max{ \abs{\comm{ \bH^{(i)} }{ \bR^{(i-1)} } }  }> \varpi_3$}
+		\State $i \gets i+1$
+		\State Diagonalize $\bH^{(i-1)}$ to get $\bU$, $\bV$, and $\beps$
+		\State Compute $\bR^{(i)}$ from $\bU$ and $\bV$
+		\State Form $\bD^{(i)}$ and $\bkappa^{(i)}$ from $\bR^{(i)}$
+		\If{$\abs{\Tr[ \bD^{(i)}]- 2N)}>\varpi_4$}
+			\State Apply the bisection method to optimize $\mu$ in $\bH^{(i-1)}$
+            \State (This optimization also updates $\bR^{(i)}$)
+		\EndIf
+    \State Compute $\bH^{(i)}$ from $\bD^{(i)}$, $\bkappa^{(i)}$ and $\mu$ [see Eqs.~\eqref{eq:Fock} and~\eqref{eq:Delta}]
+	\EndWhile
+	\State \Return $\bV$, $\bU$, $\beps$, and $\mu$
+\EndProcedure
+\end{algorithmic}
+\caption{Self-consistent Hartree--Fock--Bogoliubov}
+\label{alg:algo_hfb}
+\end{algorithm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Quadrature Grids}
+\label{app:grids}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+As discussed in Sec.~\ref{subsec:bogoliubov_gw}, the Gorkov propagator, the polarizability, and the self-energy can be represented as matrices either in imaginary time or in imaginary frequency. 
+When expressed in imaginary time, the Gorkov propagator yields the generalized density matrix in the limit $\tau \to 0^{-}$ [see Eq.~\eqref{eq:G_he_t_im}]. 
+However, $\bR$ can also be obtained directly from the imaginary-frequency representation of the propagator via the integral~\cite{kaltak2014low}
+\begin{equation}
+    \bR = \frac{1}{2\pi}  \int ^{\infty} _{-\infty} d{\omega} \; \bG (\ii\omega)
+\end{equation}
+
+Similarly, the evaluation of the Galitskii–Migdal correlation energy [see Eq.~\eqref{eq:GMc}] requires an integration along the imaginary-frequency axis. 
+To perform such integrals efficiently, various tailored numerical grids have been developed~\cite{kaltak2014low,grumet2018beyond,duchemin2020robust,duchemin2021cubic,duchemin2019separable,forster2021low,forster2023two,wilhelm2018toward,wilhelm2021low,azizi2023time,azizi2024validation}. 
+Using these grids, the generalized density matrix can be approximated as
+\begin{equation}
+    \bR \approx \frac{1}{\pi}\sum ^{N_\omega} _\iota \eta_\iota \Re \left[ \bG (\ii\omega_\iota)\right]
+        \label{eq:R_from_G}
+\end{equation}
+and the Galitskii--Migdal correlation energy as
+\begin{equation}
+    E_\text{c}^{\GM}[\bG] \approx \frac{1}{2\pi} \sum^{N_\omega} _\iota  \eta_\iota 
+   \Tr \qty{ \bv \cdot \qty[ \bchi_0(\ii \omega_\iota) -  \bchi(\ii \omega_\iota) ] }
+\end{equation}
+where $\omega_\iota$ and $\eta_\iota$ denote the quadrature points and weights, respectively. 
+Importantly, these schemes achieve high accuracy with a relatively small number of frequency points $N_\omega$.
+
+In contrast, the construction of $\bchi_0(\ii\tau)$ and $\bSig_\text{c}(\ii\tau)$ requires a grid of imaginary times $\{\tau_\kappa\}_{\kappa\in[1,N_\tau]}$. 
+Consequently, consistent and accurate transformations between imaginary-time and imaginary-frequency grids are essential. 
+These transformations can be performed efficiently by decomposing the Fourier integrals into cosine and sine components and computing the corresponding quadrature weights using predefined target functions~\cite{kaltak2014low,grumet2018beyond,azizi2023time,azizi2024validation}.
+
+In this work, we employ the recently developed \texttt{greenX} library~\cite{azizi2023time,azizi2024validation} to generate the imaginary-time and imaginary-frequency grids, as well as the associated transformation weights. 
+In addition, we have implemented a missing sine transformation required to convert quantities from imaginary frequency to imaginary time. 
+This development is now available in the official repository (\url{https://github.com/nomad-coe/greenX.git}).
+
+As an illustration, the Fourier transform of the self-energy reads
+\begin{equation}
+\begin{split}
+    \bSig_\text{c}(\ii\omega_\iota) &= -\ii \int ^{\infty} _{-\infty}d\tau \;  \bSig_c(\ii\tau) \exp(-\ii\omega_\iota \tau) 
+    \\
+    & = 2\int^{\infty}_0 \dd{\tau}  \bSig_\text{c}^{\cos}(\ii\tau) \cos(\omega_\iota\tau)  
+    \\
+    & +2 \int^{\infty}_0 \dd{\tau} \bSig_\text{c}^{\sin}(\ii\tau)  \sin(\omega_\iota\tau)  
+    \\
+    &\approx \sum^{N_\tau}_\kappa \eta^{\cos}_{\kappa,\iota} \bSig_\text{c}^{\cos}(\ii\tau_\kappa)   
+    + \sum^{N_\tau}_\kappa \eta^{\sin}_{\kappa,\iota} \bSig_\text{c}^{\sin}(\ii\tau_\kappa)   
+\end{split}
+\end{equation}
+where $\eta^{\cos}_{\kappa,\iota}$ and $\eta^{\sin}_{\kappa,\iota}$ are the quadrature weights provided by \texttt{greenX} for performing the transformation from the imaginary-time grid ${\tau_\kappa}$ to the frequency point $\omega_\iota$.
+The auxiliary functions entering the cosine and sine transforms are defined as
+\begin{subequations}
+\begin{align}
+    \bSig_\text{c}^{\cos}(\ii\tau) & = -\frac{\ii}{2} \qty[  \bSig_\text{c}(\ii\tau) +  \bSig_\text{c}(-\ii\tau) ]
+    \\
+    \bSig_\text{c}^{\sin}(\ii\tau) & = -\frac{1}{2} \qty[  \bSig_\text{c}(\ii\tau) -  \bSig_\text{c}(-\ii\tau) ]
+\end{align}
+\end{subequations}
+which enforce the appropriate symmetry properties required by the cosine (even) and sine (odd) components of the transformation.
+
+Finally, we recall that $\bchi_0$ and $\bW_p$ are even functions of both $\tau$ and $\omega$; therefore, their (inverse) Fourier transforms involve only cosine components. In contrast, the Gorkov propagator $\bG(\ii\omega)$ is neither purely even nor purely odd, and its transformation to imaginary time requires both sine and cosine contributions to recover $\bG(\pm \ii\tau_\kappa)$. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{$\bG_0$ in Frequency Space}
+\label{app:gorkov_freq}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+The equations below are taken from Ref.~\cite{soma2011ab} and give the explicit expressions of the uncorrelated Gorkov propagator
+\begin{subequations}
+\begin{align}
+	[\bG_0^{\he}(\omega)]^{\upar\upar}_{pq} 
+	& =  \sum_I \left[ \frac{U_{pI}^\upar \qty(U_{qI}^\upar)^{*}}{\omega-\epsilon_I+\ii\eta}  +  \frac{\qty(V_{pI}^\upar)^{*} V_{qI}^\upar}{\omega+\epsilon_I-\ii\eta} \right]
+ \label{eq:G_he_w}
+\\
+	[\bG_0^{\hh}(\omega)]^{\upar\dwar}_{pq} 
+	& = \sum_I \left[ \frac{U_{pI}^\upar \qty(V_{qI}^\dwar)^{*}}{\omega-\epsilon_I+\ii\eta} +  \frac{\qty(V_{pI}^\upar)^{*} U_{qI}^\dwar}{\omega+\epsilon_I-\ii\eta}  \right]                      
+\label{eq:G_hh_w}
+\\
+	[\bG_0^{\ee}(\omega)]^{\dwar\upar}_{pq}
+	& = \sum_I \left[ \frac{V_{pI}^\dwar \qty(U_{qI}^\upar)^{*}}{\omega-\epsilon_I+\ii\eta}  + \frac{\qty(U_{pI}^\dwar)^{*} V_{qI}^\upar}{\omega+\epsilon_I-\ii\eta}  \right]
+\label{eq:G_ee_w}
+\\
+	[\bG_0^{\eh}(\omega)]^{\dwar\dwar}_{pq} 
+	& = \sum_I \left[ \frac{V_{pI}^\dwar \qty(V_{qI}^\dwar)^{*}}{\omega-\epsilon_I+\ii\eta}  +  \frac{\qty(U_{pI}^\dwar)^{*} U_{qI}^\dwar}{\omega+\epsilon_I-\ii\eta} \right]
+\label{eq:G_eh_w}
+\end{align}
+\end{subequations}
+with $\eta$ being a positive infinitesimal number, which can be set to zero when imaginary frequencies ($\ii\omega$) are employed. 
+
+% MUTED: Bogoliubov RPA is no longer used in this work.
+% \section{Bogoliubov Random-Phase Approximation}
+% \label{app:bog_rpa}
+% The Bogoliubov RPA total energy functional employed in this work can be introduced following the usual adiabatic-connection fluctuation-dissipation approach~\cite{niquet2003exchange}, where the reference energy becomes the HFB wavefunction (evaluated with $\bR_\HFB$ obtained from $\bG_0$) 
+% \begin{equation}
+%     E_{\RPA}[\bG_0] = E_{\HFB}[\bR_\HFB] + E^{\RPA}_c[\bG_0] 
+%     \label{eq:RPA}
+% \end{equation}
+% where
+% \begin{equation}
+%     E_\text{c}^{\RPA}[\bG_0] = \frac{1}{4\pi} \int_{-\infty}^{\infty} \dd{\omega}
+%    \Tr \qty{  \bv \cdot \bchi_0(\ii \omega) + \ln \qty[ \bI - \bv \cdot \bchi_0(\ii \omega) ] }
+%    \label{eq:RPAc}
+% \end{equation}
+% In practice, the RPA correlation energy is calculated using the quadrature points and weights introduced in the Appendix~\ref{app:grids} as
+% \begin{equation}
+%     E_\text{c}^{\RPA}[\bG_0] \approx \frac{1}{2\pi} \sum^{N_\omega} _\iota  \eta_\iota \qty{
+%    \Tr \qty[ \bv \cdot \bchi_0(\ii \omega_\iota) ] + \sum_I \ln(1-\Omega^{\omega_\iota}_I) }
+% \end{equation}
+% where $\{ \Omega^{\omega_\iota}_I \}_{I \in [1,M^2]}$ are the eigenvalues obtained from the diagonalization of the matrix $\bv \cdot \bchi_0(\ii \omega_\iota)$, of size $M^2 \times M^2$ (with $M$ the size of the basis set). 
+% This energy functional accounts for kinetic correlation energy; thus, it is preferred for one-shot energy evaluations~\cite{bruneval2019improved,denawi2023gw,hellgren2015static}. 
+%Finally, it is worth noting that the Bogoliubov RPA total energy functional is equivalent to the Bogoliubov form of the Klein functional when the latter is evaluated using non-interacting Green’s functions~\cite{klein1961perturbation,hellgren2015static}. 
+%In contrast to the Galitskii–Migdal energy functional~\cite{galitskii1958application}, the Klein Functional is known to be stationary~\cite{klein1961perturbation}. 
+%The stationary property can be exploited to optimize the Green’s function, for example, by constructing an optimized effective potential. 
+%However, the practical applicability of its Bogoliubov version of Klein's functional remains an open question due to the $U(1)$ symmetry violations that may appear on the optimized $\bG$. 
+%\PFL{Do we really need these comments?}
+
+\section{Bogoliubov Coupled-Cluster Theory}
+\label{app:bog_mbpt}
+For the quantum chemical many-body perturbation theory calculations of this manuscript, we rely on so-called Nambu representation of the Hamiltonian~\cite{nambu1960quasi}. 
+For this, a partial particle-hole (ph) transformation of the creation 
+\begin{align}
+    \cre{a}{p_\uparrow} &\to \cre{c}{p_\uparrow} &
+    \cre{a}{p_\downarrow} &\to \anh{c}{p_\downarrow}
+\end{align}
+and 
+\begin{align}
+    \anh{a}{p_\uparrow} &\to \anh{c}{p_\uparrow} &
+    \anh{a}{p_\downarrow} &\to \cre{c}{p_\downarrow}
+\end{align}
+annihilation operators is performed.
+A consequence of this transformation is that the particle number remains conserved, while $\hat{S}_z$ symmetry is formally broken instead. 
+To illustrate this point, consider the following non-particle number conserving one-particle Hamiltonian 
+\begin{equation}
+\begin{split}
+    \hat{h}_1 &= \sum_{pq} h^{\uparrow \uparrow}_{pq} \cre{a}{p_\uparrow}  \anh{a}{q_\uparrow} + \sum_{pq} h^{\downarrow \downarrow}_{pq} \cre{a}{p_\downarrow}  \anh{a}{q_\downarrow} 
+    \\
+    &+ \titou{\sum_{pq}\Delta^{\uparrow\downarrow}_{pq} \cre{a}{p_\uparrow}  \cre{a}{q_\downarrow}  + \sum_{pq} \Delta^{\downarrow\uparrow}_{pq} \anh{a}{p_\downarrow}  \anh{a}{q_\uparrow}}
+\end{split}
+\end{equation}
+Note that, as throughout this work, orthogonality between spin functions is assumed. 
+By performing the aforementioned particle-hole transformation, one finds the particle-conserving Hamiltonian
+\titou{\begin{equation}
+\begin{split}
+    \hat{h}^\text{ph}_1 &= \sum_{PQ} h^{\uparrow \uparrow}_{PQ} \hat{c}^\dagger_{P,\uparrow}  \hat{c}_{Q,\uparrow} - \sum_{PQ} h^{\downarrow \downarrow}_{PQ} \hat{c}^\dagger_{P,\downarrow}  \hat{c}_{Q,\downarrow} 
+    \\
+    &+ \sum_{PQ}\Delta^{\uparrow,\downarrow}_{PQ} \hat{c}^\dagger_{P,\uparrow}  \hat{c}_{Q,\downarrow}  + \sum_{PQ}\Delta^{\uparrow,\downarrow}_{PQ} \hat{c}^\dagger_{Q,\uparrow} \hat{c}_{P,\downarrow}.
+\end{split}
+\end{equation}}
+Similarly, to the Bogoliubov transformation [see Eq.~\eqref{eq:bogoliubov_trans}], this Hamiltonian can be diagonalized.
+Resulting in a mixing of the spin-up and spin-down channels in the new quasiparticle basis, which will be denoted as as $\tilde{P}, \tilde{Q}, \dots$ in the following. 
+
+A detailed derivation of the full fermionic Hamiltonian in the ph-transformed basis is presented in the Supporting Information of Ref.~\cite{cui2025ab}.
+Since employing electronic structure within this approach is conceptually identical to employing generalized spin-orbital formulations of electronic structure methods, already existing implementations can be leveraged. 
+Consequently, a generalized HF (GHF) calculation in this formalism is identical to the HFB procedure presented in Sec.~\ref{subsec:hfb}. 
+We have also confirmed this numerically. 
+
+MP2 and CCSD calculations start from the normal-ordered ph-transformed Hamiltonian in the generalized spin-orbital basis
+\begin{align}
+\hat{H}^\text{ph}_\text{N} &= \hat{H}^\text{ph} - \bra{\Phi_\HFB} \hat{H}^\text{ph} \ket{\Phi_\HFB} \nonumber \\
+&= \sum_{\tilde{P}\tilde{Q}} f_{\tilde{P} \tilde{Q}} \left\{\cret{c}{\tilde{P}} \anht{c}{\tilde{Q}}\right\} + \frac{1}{4} \sum_{\tilde{P}\tilde{Q}\tilde{R}\tilde{S}} \dbERI{\tilde{P}\tilde{Q}}{\tilde{R}\tilde{S}} \cret{c}{\tilde{P}} \cret{c}{\tilde{Q}} \anht{c}{\tilde{S}}\anht{c}{\tilde{R}} \nonumber \\
+&- \sum_{PQ} M_{\tilde{P}\tilde{Q}}[\mu^\text{c}] \left\{ \cret{c}{\tilde{P}} \anht{c}{\tilde{Q}} \right\} + E^\HFB[\mu^\HFB],
+\end{align}
+with $E^\mathrm{HFB}[\mu^\mathrm{HFB}]$ denoting the HFB energy, where the chemical potential $\mu^\mathrm{HFB}$ has been adjusted to match the physical number of particles in the system. \MRM{Btw, EHFB does not have a $\mu$ dependence, the Lagrangian has it}\JT{It is just a question of how the Hamiltonian is defined. You could just start by including it in Eq.~(4).}
+Furthermore, $M_{PQ}[\mu^\mathrm{c}]$ is
+\begin{align}
+    M_{\tilde{P} \tilde{Q}} = - \mu^c \sum_{P\uparrow} C^{\tilde{P}}_{P\uparrow} C^{\tilde{Q}}_{P\uparrow} + \mu^c \sum_{P\downarrow} C^{\tilde{P}}_{P\downarrow} C^{\tilde{Q}}_{P\downarrow},
+\end{align}
+with $C^{\tilde{P}}_{P\uparrow}$ denoting the transformation matrices in the quasiparticle basis, and $\mu^c$ is adjusted such that the correct particle number is conserved in MP2 and CCSD calculations.
+In practice, this is achieved by computing $\bR$ and adjusting $\mu^c$ accordingly, while $\mu^\mathrm{HFB}$  is kept fixed.
+
+In the case of MP2 calculation, we have developed a custom generalized spin-orbital implementation that i) is applicable to a non-diagonal one-electron operator (here: $\tilde{F}_{\tilde{I}\tilde{A}} = f_{\tilde{P} \tilde{Q}} + M_{\tilde{P}\tilde{Q}}[\mu^\mathrm{c}]$), and ii) includes single contributions, i.e, 
+\begin{align}
+   \tilde{F}_{\tilde{I}\tilde{A}} +  \sum_{\tilde{B}} \tilde{F}_{\tilde{A}\tilde{B}} t_{\tilde{I} \tilde{B}} -  \sum_{\tilde{J}} \tilde{F}_{\tilde{I}\tilde{J}} t_{\tilde{J} \tilde{A}} = 0,
+\end{align}
+with $\tilde{I}, \tilde{J} \dots $, and $\tilde{A}, \tilde{B} \dots$ denoting occupied and virtual orbitals in the quasiparticle basis.
+Note that without inclusion of these single contributions, HFB-like orbital rotations to $N \pm 2$ states are absent, and the optimization $\mu^c$ is not possible.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\bibliography{my_biblio}
+
+%\newpage
+%\begin{widetext}
+%\section{TOC}
+%\begin{figure}[H]
+%    \centering
+%    \includegraphics[scale=0.5]{BscGW.eps}
+%    \caption{TOC.}
+%    \label{fig:toc}
+%\end{figure}   
+%\end{widetext}
+\end{document}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\subsection{The 2-site Hubbard model}
+%\label{sec:2_sites}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%For our first example of the application of the Bogoliubov sc$GW$ method, let us employ the 2-site Hubbard model at half-filling. 
+%In general, this model has analytic solutions for the Hartree--Fock method (see, for example, Ref.~\cite{marie2021perturbation}), where the single-particle states can be written as
+%\begin{subequations}
+%\begin{align}
+%    \phi_i &= c \; s_1 + \sqrt{1-c^2} \; s_2 \\
+%    \phi_a &= -\sqrt{1-c^2} \; s_1 + c \; s_2
+%\end{align}
+%\end{subequations}
+%with $i$ ($a$) referring to an occupied (empty or virtual) state, and $s_n$ labeling the sites. Since the sites form an orthonormal basis, it is straightforward to show that the $\phi$ states are also orthonormal. Then, using the $\phi_i$ states to build a single determinant wavefunction, the spin-unpolarized Hartree--Fock energy can be written as
+%\begin{equation}
+%    E^{dimer}_\text{HF} (c,t,U) = -4tc\sqrt{1-c^2} + (2c^4 -2c^2 + 1) U,
+%    \label{eq:E_hf_2sites}
+%\end{equation}
+%where the optimal coefficients $c$ are obtained from the minimization of the energy with respect to $c$ for a given $t$ and $U$ values, i.e.,
+%\begin{equation}
+%    \frac{d E^{dimer}_\text{HF}(c,t,U)}{d c} = 4(2c^2-1)(t+cU\sqrt{1-c^2}) = 0. 
+%\end{equation}
+%Among the many solutions, we have the spatially symmetric solution (with $c=\frac{1}{\sqrt{2}}$) corresponding to the ground state of the repulsive Hubbard dimer~\cite{marie2021perturbation}. However, this is also the ground state only for $U/t \in [-2,0]$ in the attractive case. Beyond this interval, for $U/t<-2$, the spatially broken symmetry solution given by 
+%\begin{equation}
+%    c(t,U)= \frac{1}{\sqrt{2}}\sqrt{1-\frac{\sqrt{U^2-4t^2}}{\abs{U}}}
+%    \label{eq:c_tu_HF}
+%\end{equation}
+%has to be used to build the single-determinant wavefunction to produce the lowest energy. Then, inserting Eq.~\ref{eq:c_tu_HF} into Eq.~\ref{eq:E_hf_2sites} leads, finally, to
+%\begin{equation}
+%    E^{dimer}_\text{HF}(t,U) =\begin{cases}
+%-2t+\frac{U}{2}, & U/t \in [-2,0] \\
+%\frac{2t^2}{U}+U, & U/t<-2
+%\end{cases}  
+%\end{equation}
+%which is the HF ground state energy for all $U/t \leq 0$ values. 
+
+%The attractive nature of the electron-electron interaction allows us to introduce a BCS state to describe the 2-site attractive Hubbard model. In particular, the BCS state can be written in the natural orbital basis as~\cite{valatin1958comments,lieb1989two}
+%\begin{equation}
+%\begin{split}
+% |\Phi^{dimer} _{\text{BCS}} \rangle  
+% & = \sqrt{n_i(1-n_i)} |0\rangle + n_i | i \bar{i} \rangle 
+% \\
+% & + (1-n_i) | a \bar{a} \rangle +\sqrt{n_i(1-n_i)}|i\bar{i}a\bar{a}\rangle,
+%\end{split}    
+%\end{equation}    
+%where $n_i$ is the occupation number of the strongly occupied orbital, and the barred and unbarred natural orbitals are identical in spin-unpolarized calculations. Evaluating the electronic energy with the BCS wavefunction produces
+%\begin{widetext}
+%\begin{equation}
+% E^{dimer}_{\text{BCS}}(n_i,c,t,U)=U+2c(2n_i-1)\left(Uc(c^2-1)(2n_i-1)-2t\sqrt{1-c^2}\right)
+% \label{eq:Ebcs_2e}
+%\end{equation}      
+%\end{widetext}
+%that recovers the HF energy in the $n_i \rightarrow 1$ limit. Minimizing the BCS energy with respect to $n_i$ and $c$ for a given $t$ and $U$ values leads, a) to the spatially symmetric solution ($c=\frac{1}{\sqrt{2}}$) with $n_i=1$ for $U/t \in [-2,0]$ (that simply recovers the HF solution), and b) to a solution connecting both variational parameters, i.e.,
+%\begin{equation}
+% n_i=\frac{1}{\sqrt{2}} \left(1-\frac{t}{Uc\sqrt{1-c^2}} \right),  
+% \label{eq:ni_c}
+%\end{equation}
+%which once inserted in Eq.~\ref{eq:Ebcs_2e} leads to
+%\begin{equation}
+% E^{dimer}_\text{BCS}(t,U)=\begin{cases}
+%-2t+\frac{U}{2}, & U/t \in [-2,0] \\
+%\frac{2t^2}{U}+U, & U/t<-2
+%\end{cases}     
+%\end{equation}
+%that corresponds to the ground state energy for all $U/t\leq0$. Surprisingly, the spin-unpolarized BCS energy is the same as the spin-unpolarized HF one for all $U/t\leq 0$ values for the 2-site attractive Hubbard system. However, the solution for $U/t<-2$, Eq.~\ref{eq:ni_c}, reveals that there is an infinite set of pairs ($c,n_i$) that produce the same ground state energy (with ($c_\text{HF},1$) being just a particular case). We have confirmed this observation by computing the eigenvalues Hessian of the BCS energy, i.e.,
+%\begin{equation}
+%    Hess(n_i,c) = \left(\begin{array}{cc}
+% {\partial^2E^{dimer}_\text{BCS}}/{\partial n_i^2} &  {\partial^2E^{dimer}_\text{BCS}}/{\partial n_i \partial c} \\
+% & \\
+% {\partial^2E^{dimer}_\text{BCS}}/{\partial c\partial n_i} &  {\partial^2E^{dimer}_\text{BCS}}/{\partial c^2}
+%\end{array}\right)
+%\end{equation}    
+%to obtain a 0 eigenvalue that proves the flatness of the energy surface with respect to ($c$,$n_i$) pairs. Finally, let us comment that using the above expressions, it is easy to obtain analytic results for the chemical potential (i.e., $\mu=U/2$), for the quasi-particle energies, and the eigenvectors $\binom{\bV}{\bU}$~\cite{ring2004nuclear}. Nevertheless, for running Bogoliubov sc$GW$ calculations, it is necessary to build $\bH_{\text{BCS}}$ to compute the Gorkov propagator (Eq.~\ref{eq:Dyson_w}). Hence, in the following, we use our numerical implementation of the HFB method to build the Hamiltonian matrix and obtain $\pm \boldsymbol{\eps}$, and $\binom{\bV}{\bU}$. 
+
+
+%\begin{table}[H]
+%  \caption{ 2-site attractive Hubbard dimer HFB results
+%    \label{tab:2sites_hfb_T}}
+%  \begin{ruledtabular}
+%  \begin{tabular}{lrrrr}
+%       &        & \multicolumn{2}{c}{$T$ (a.u.)}  &  \\ 
+%       & $0.5$  & $1.25$  & $2.5$ & $5.0$ \\ \hline
+%   $E_\text{BCS}$ (a.u.) &  -10.2 & -10.2 & -10.2 & -10.2  \\ 
+%   $1-body$ (a.u.) & -0.4 & -0.4 & -0.4 & -0.4 \\
+%   $V_{ee}$ (a.u.) & -9.8 & -9.8 & -9.8 & -9.8 \\
+%   $Hartree$ (a.u.) & -19.59818 & -18.89557 & -15.47248 & -11.98505 \\      $Exchange$ (a.u.) & 9.79909 & 9.44778 & 7.73624 & 5.99253 \\
+%   $Pairing$ (a.u.) & -0.00091 & -0.35222 & -2.06376 & -3.80747 \\
+%   $n_i$     &  0.99995 &  0.98207 &  0.88316 &  0.74419 \\
+%   $|\boldsymbol{\kappa}|$ & 0.00009 & 0.03522 & 0.20638 & 0.38075 \\
+%   $\mu$ & -5.0 & -5.0 & -5.0 & -5.0 \\
+%   $\eps_1=\eps_2$ & -5.0 & -5.0 & -5.0 & -5.0 \\
+%   $\eps_3=\eps_4$ &  5.0 &  5.0 &  5.0 &  5.0 \\
+%  \end{tabular}
+%  \end{ruledtabular}
+%\end{table}
+
+%In our implementation, the computation of the BCS state using the HFB method for the attractive 2-site Hubbard model is preceded by a HF calculation to obtain the canonical orbitals and the HF single-particle state energies. (That, for example, for $U/t=-10$ are $\eps^{HF}_i = -10$ and $\eps^{HF}_a = 0$.) Then, fractional occupation numbers are generated with different temperatures using the Fermi–Dirac distribution. Variations in temperature result in different occupation numbers that are used as a guess for $\bD_{i=0}$. As we have mentioned, there is an infinite set of ($c,n_i$) pairs that describe the ground state for $U/t<-2$. Our implementation confirms that varying the temperature (and thus the initial occupation numbers) results in different solutions. Hence, for example, for $U/t=-10$, employing $T=0.5$, $1.25$, $2.5$, and $5$, we arrive at the solutions collected in Table~\ref{tab:2sites_hfb_T}.
+
+%In all cases, the BCS energy is the same, as well as the one-body energy (i.e., the first contribution in the r.h.s. of Eq.~\ref{eq:E_bcs_su}). The total electron-electron interaction energy ($V_{ee}$) is also the same in all cases; however, it contains different Hartree, exchange, and pairing contributions (with the pairing contribution being the last term in the r.h.s. of Eq.~\ref{eq:E_bcs_su}). Note that the fact that the Hartree and exchange contributions are different reveals that the density matrix has changed. Also, note that the pairing contribution increases when the occupation number $n_i$ deviates from 1; this can be easily explained by recalling Eq.~\ref{eq:an_den_rel}. In practice, the increase in the pairing potential is associated with an increase in the anomalous density. The magnitude of the latter is usually computed as $|\boldsymbol{\kappa}|=\text{Tr}[\bkappa(\bkappa)^\dagger]$, which we have evaluated on the basis of the sites in this work. Finally, the quasi-particle energies ($\eps_p$) happen to be degenerate. And, appear aligned with the chemical potential ($\mu$)~\footnote{Let us recall that we work with spin-unpolarized calculations; therefore, only the energies of one spin channel for the quasi-particles are displayed.}.          
+
+%After completing the HFB calculation, we proceed with the Bogoliubov sc$GW$ one. For this system and all temperatures, we used $N_\omega=N_\tau = 30$ in the \texttt{greenX} library, where we also set $e_{min}=5.0$, $e_{max}=10.0$, and a regularization of 0.00001 to produce the grids and the quadrature weights. Typically, $e_{min}$ is set to the gap energy and $e_{max}$ to the largest occupied-virtual states difference in $G_0W_0$ and qs$GW$ calculations, which ensures good accuracy for the Fourier transform of the polarizability~\cite{duchemin2021cubic,van2006quasiparticle}. However, for sc$GW$, we also need to compute Fourier transforms of the Green's functions; therefore, $e_{min}$ is recommended to be set to half the value of the gap, which corresponds to the smallest exponent in the time domain for the aligned energies (see, for example, Eq.~\ref{eq:G_he_t_im}). The results of our Bogoliubov sc$GW$ calculations are displayed in Table~\ref {tab:2sites_scGWB}.  
+
+%In Table~\ref{tab:2sites_scGWB}, we first provide the results for the test of the quality of the grid for the Fourier transform (CAE $\bG_0(\omega \to \tau)$), which consists of computing the transformation of $\bG$ from imaginary frequencies to the imaginary time domain and comparing against the analytical expression. Then, the maximum CAE is computed for the full matrix for each point of the time grid. As we can observe, the maximum CAE is always 0.00005, which occurs for the grid point $\tau_\kappa=0.00069539$. After running this test, we proceed as described in Alg.~\ref{alg:algo_bscgw} to perform the sc$GW$ calculation for each case. Recalling that all HFB solutions were degenerate, it was reasonable to expect that the Bogoliubov sc$GW$ results were going to be equivalent for this system with an infinite set of degenerate Bogoliubov sc$GW$ solutions. And, this is precisely what was obtained; indeed, the total electronic energies ($E_\text{GM}$) and the contributions ($E_\text{BCS}$ and $E_c^{GM}$) are the same for all temperatures (including $T=0$, which is the HF case~\footnote{We have also implemented the usual sc$GW$ method based on building only the $\bG^{he}$ propagator and replacing $\bH_{\text{BCS}}$ by $\bF$ in Eqs.~\ref{eq:Dyson_w} and~\ref{eq:Dyson_w_g0}. We also used this implementation to show that the Bogoliubov sc$GW$ and the standard sc$GW$ results are equivalent.}). However, as we can observe from the final sc$GW$ occupation numbers ($n_i$ in Table~\ref{tab:2sites_scGWB}), the Bogoliubov sc$GW$ solution is not unique because the density matrices differ, as well as the contributions to the $E_{\text{BCS}}$ energy.    
+%\begin{table}[H]
+%  \caption{2-site attractive Hubbard dimer Bogoliubov sc$GW$ results. The CAE refers to the maximum CAE among all $\tau$s, which was obtained with the full matrix. 
+%    \label{tab:2sites_scGWB}}
+%  \begin{ruledtabular}
+%  \begin{tabular}{lrrrr}
+%       &        & \multicolumn{2}{c}{$T$ (a.u.)}  &  \\ 
+%       & $0.5$  & $1.25$  & $2.5$ & $5.0$ \\ \hline
+%   CAE $\bG_0(\omega \to \tau)$  & 0.00005 & 0.00005 & 0.00005 & 0.00005  \\ 
+%   $E_\text{GM}$ (a.u.) &  -10.20479 & -10.20479 &-10.20479 & -10.20479  \\ 
+%   $E_{\text{BCS}}$ (a.u.) & -10.19343 & -10.19343 & -10.19343 & -10.19343 \\
+%   $1-body$ (a.u.) &-0.42118 &-0.42118 & -0.42118 & -0.42118 \\
+%   $Hartree$ (a.u.) & -19.54270& -18.84414& -15.44085 & -11.97358 \\
+%   $Exchange$ (a.u.) &9.77135 &9.42207 & 7.72042 & 5.98679 \\
+%   $Pairing$ (a.u.) &-0.00090 &-0.35018 & -2.05183 & -3.78546 \\
+%   $E_c^{GM}$ (a.u.) & -0.01136 & -0.01136 & -0.01136 & -0.01136 \\
+%   $n_i$     &  0.99965 &  0.98186 &  0.88355 &  0.74582 \\
+%   $|\boldsymbol{\kappa}|$ & 0.00009 & 0.03502 & 0.20518 & 0.37855 \\
+%   $\mu$ & -5.0 & -5.0 & -5.0 & -5.0 \\
+%  \end{tabular}
+%  \end{ruledtabular}
+%\end{table}
+%As a final remark, let us highlight that this system does not really describe a superconducting state represented by a BCS state. Actually, for any $U/t<0$ value, the solution to the HFB method is just another formulation of the HF solution. Similarly, the Bogoliubov sc$GW$ solutions only represent an alternative manner to express the usual sc$GW$ one. So, in practice, this system does not serve to evaluate the performance of the Bogoliubov sc$GW$ method. Nevertheless, it provides an excellent background to test our implementation because it relates the Bogoliubov sc$GW$ and the usual sc$GW$ solutions. For instance, obtaining the same Galitskii-Migdal correlation energy in the standard and in the Bogoliubov formulation serves to probe the equivalence of polarizability matrices.      
+
+\begin{subequations}
+\begin{align}
+	\begin{split}
+		[\bG_0^{\he}(\tau)]^{\upar\upar}_{pq} 
+		& = - \ii \theta(\tau) \sum_I   U_{pI}^\upar (U_{qI}^\upar)^* e^{\ii\eps_I \tau} 
+		\\
+		& + \ii \theta(-\tau) \sum_I  (V_{pI}^\upar)^{*} V_{qI}^\upar e^{-\ii\eps_I \tau}
+	\end{split}
+	\label{eq:G_he_t}
+	\\
+	\begin{split}
+		[\bG_0^{\hh}(\tau)]^{\upar\dwar}_{pq} 
+		& = - \ii \theta(\tau) \sum_I  U_{pI}^\upar (V_{qI}^\dwar)^{*} e^{\ii\eps_I \tau}  
+		\\
+		& + \ii \theta(-\tau) \sum_I  (V_{pI}^\upar)^{*} U_{qI}^\dwar e^{-\ii\eps_I \tau}
+	\end{split}
+	\label{eq:G_hh_t}
+	\\
+	\begin{split}
+		[\bG_0^{\ee}(\tau)]^{\dwar\upar}_{pq}
+		& = - \ii \theta(\tau) \sum_I  V_{pI}^\dwar (U_{qI}^\upar)^{*} e^{\ii\eps_I \tau}
+		\\
+		& + \ii \theta(-\tau) \sum_I  (U_{pI}^\dwar)^{*} V_{qI}^\upar e^{-\ii\eps_I \tau}
+	\end{split}
+	\label{eq:G_ee_t}
+	\\
+	\begin{split}
+		[\bG_0^{\eh}(\tau)]^{\dwar\dwar}_{pq}
+		& = - \ii \theta(\tau) \sum_I  V_{pI}^\dwar (V_{qI}^\dwar)^{*} e^{\ii\eps_I \tau} 
+		\\
+		& + \ii \theta(-\tau) \sum_I  (U_{pI}^\dwar)^{*} U_{qI}^\dwar e^{-\ii\eps_I \tau}
+	\end{split}
+	\label{eq:G_eh_t}
+\end{align}
+\end{subequations}
+
+% REMOVED (kept commented): e_min/e_max table for the 4x4 lattice at N=2,4,6,8; not used for the 10-electron (4x4) and 6-electron (2x8) systems.
+% \begin{table}
+% 	\caption{Values of $e_\text{min}$ and $e_\text{max}$ supplied to the \texttt{greenX} library for the $4\times4$ attractive Hubbard lattice at different doping levels.}    
+% 	\label{tab:16sites_eminemax}
+%   \begin{ruledtabular}
+%   \begin{tabular}{lrr}
+%    $\expval{N} $ & $e_\text{min}$  & $e_\text{max}$ \\ \hline
+%    2 & 4.12689275 & 15.78828157 \\
+%    4 & 4.34114010 & 15.53944497 \\
+%    6 & 4.39671062 & 15.51107479 \\
+%    8 & 4.73302665 & 15.19789260 \\ 
+%   \end{tabular}
+%   \end{ruledtabular}
+% \end{table}
+
+% MUTED (legacy, orphan): 4x4 results for <2N> = 2,4,6,8, no longer used; replace with FCI-based 4x4 (2N=10) and 2x8 (2N=6) results if a table is wanted.
+% TODO: this table still holds 4x4 data for <2N> = 2, 4, 6, 8; replace with the 4x4 (2N=10) and 2x8 (2N=6) results.
+% \begin{table*}
+% 	\caption{Results for the $4\times4$ attractive Hubbard lattice. 
+% 	For the HFB calculations, a trial temperature of $T=5$ was used to initialize $\bD$ and $\bkappa$. 
+% 	However, we verified that the final converged results are independent of this choice.}   
+% 	\label{tab:16sites_res}
+%   \begin{ruledtabular}
+%   \begin{tabular}{llrrrr}
+%        &   &      \multicolumn{4}{c}{$\expval{2N}$}    \\ 
+%        \cline{3-6}
+%    Method  &  & \multicolumn{1}{c}{2} & \multicolumn{1}{c}{4} & \multicolumn{1}{c}{6}  & \multicolumn{1}{c}{8} \\ \hline
+%    HF &
+%    $E_\HF$ &  -12.68959 & -25.37890 & -38.04600 & -50.71343 \\ 
+%    & $\Delta\bD$ & 6.64972 & 7.35994 & 8.50251 & 8.90470 
+%    \\ \\
+%    sc$GW$ &
+%    CAE  & 0.00037 & 0.00034 & 0.00030 & 0.00028 \\ 
+%    & $E_\GM$ & -12.71907 & -25.43751 & -38.12851 & -50.80440 \\ 
+%    & $E_\HF$ & -12.63408 & -25.26926 & -37.89937 & -50.51463 \\
+%    & $E_\text{c}^\GM$ & -0.08499 & -0.16826 & -0.22914 & -0.28978 \\
+%    & $\mu$ & -7.84738 & -7.61821 & -7.41791  & -7.24178 \\
+%    & $\Delta\bD$ & 5.06785 & 7.30498 & 8.46509 & 9.22349
+%    \\ \\
+%    HFB & 
+%    $E_\text{HFB}$ &  -13.28922  & -26.35538 & -39.22774 & -51.92473  \\ 
+%    & $\norm{\bkappa}^2$ & 0.90072 & 1.64406 & 2.25775 & 2.75184  \\
+%    & $\mu$ & -6.58586 & -6.48271  & -6.39116  & -6.30676  \\
+%    & $\Delta\bD$ & 0.73779 & 0.70573 & 0.38341  & 0.60432
+%    \\ \\
+%    % MUTED: Bogoliubov RPA rows (RPA is no longer used)
+%    % Bog. \RPA  & $E_{\RPA}$ & -13.30120 & -26.39208 & -39.29275 & -52.01716 \\
+%    % & $E_\text{c}^{\RPA}$ & -0.02417 & -0.03670 & -0.06501 & -0.09243 \\
+%    % & $\norm{\bkappa}^2$ &  0.89793 & 1.63363 & 2.23749 & 2.72126 \\
+%    % & $\mu$ & -6.60988 & -6.51527 & -6.42502 & -6.33783 \\
+%    % & $\Delta\bD$ & 0.67059 & 0.54477 & 0.16832 & 0.87680
+%    % \\ \\
+%    Bog. sc$GW$ &
+%    CAE  & 0.00076 & 0.00068 & 0.00071 & 0.00069 \\ 
+%    & $E_\GM$ & -13.30147 & -26.39607 & -39.30307 & -52.03567  \\ 
+%    & $E_\text{HFB}$ & -13.27433 & -26.30407 & -39.12549 & -51.76305 \\
+%    & $E_\text{c}^{\GM}$ & -0.02714 & -0.09200 & -0.17758 & -0.27263 \\
+%    & $\norm{\bkappa}^2$ & 0.89744 & 1.63065  & 2.23011 & 2.70786 \\
+%    & $\mu$ & -6.59716 & -6.49887 & -6.40886 & -6.32384 \\
+%    & $\Delta\bD$ & 0.65107 & 0.49213 & 0.09824  & 0.99704
+%    \\ \\
+%    Bog. MP2    & $E_\text{B-MP2}$ & \JT{-13.29510} &  \JT{-26.37314} &  \JT{-39.25885} & \JT{-51.96857} \\
+%    & $E_c^\text{B-MP2}$ & \JT{-0.00588} &  \JT{-0.01776} & \JT{-0.03111} & \JT{-0.0438380} \\
+%    & $\norm{\bkappa}^2$ & \JT{0.90023} &  \JT{1.64268} & \JT{2.25545} & \JT{2.74871} \\
+%    & $\mu$ & \JT{-6.58698}  & \JT{-6.48426} & \JT{-6.39278}& \JT{-6.30825}\\
+%    & $\Delta\bD$ & \JT{0.73825} & \JT{0.70703} & \JT{0.38632} & \JT{0.60190}
+%    \\ \\
+%    Bog. CCSD 
+%    & $E_\text{B-CCSD}$ & \JT{-13.33265} &  \JT{-26.47780} &  \JT{-39.44610} & \JT{-52.24984} \\
+%    & $E_c^\text{B-CCSD}$ & \JT{-0.04343} &  \JT{-0.12242} & \JT{-0.21835} & \JT{-0.32511} \\
+%    & $\norm{\bkappa}^2$ & \JT{1.02470} &  \JT{1.79227} & \JT{2.36934} & \JT{2.74427} \\
+%    & $\mu$ & \JT{-6.61933}  & \JT{-6.52719} & \JT{-6.44229}& \JT{-6.36213}\\
+%    & $\Delta\bD$ & \JT{0.54252} & \JT{0.33026} & \JT{0.13520} & \JT{1.20413}
+%    \\ \\
+%    FCI &
+%    $E_\text{FCI}$ & -13.41372 & -26.61643 & -39.61903 & -52.44157 \\
+%   \end{tabular}
+%   \end{ruledtabular}
+% \end{table*}
+
+% REMOVED (kept commented): error in D for 4x4 with 2N=6 at U/t=-12; not used for the 10-electron (4x4) and 6-electron (2x8) systems.
+% \begin{figure*}[t]
+% \centering
+%  \begin{subfigure}{0.45\linewidth}
+%     \includegraphics[width=1.2\linewidth]{hf_fci}
+%     \caption{HF}
+% \end{subfigure}
+% \hfill 
+% \begin{subfigure}{0.45\linewidth}
+%     \includegraphics[width=1.2\linewidth]{hfb_fci}
+%     \caption{HFB}
+% \end{subfigure}
+%     \caption{Error in the elements of $\bD$ for $ 2 N=6$ in the $4\times4$ attractive Hubbard model at $U = -12$.}
+% 	\label{fig:err_D}
+% \end{figure*}
+
+\section{\MRM{Thoughts on ph version}}
+{\color{blue} Initially, we have for the dimer
+\begin{equation}
+    |\Phi_\BCS^{dimer}\rangle = c_0 | 0 \rangle + c_1 | 1\upar1\dwar\rangle + c_2|2\upar2\dwar\rangle+c_3|1\upar1\dwar2\upar2\dwar\rangle
+\end{equation}
+then, we perform the ph transformation so the vacuum becomes $|0\rangle\rightarrow|1\dwar2\dwar\rangle$ and we get 
+\begin{equation} \label{eq:BCS_ph_dimer}
+    |\Phi_\BCS^{dimer}\rangle = c_0 | 1\dwar 2\dwar \rangle + c_1 | 1\upar2\dwar\rangle + c_2|1\dwar2\upar\rangle+c_3|1\upar2\upar\rangle
+\end{equation}
+So that $|\Phi_\BCS\rangle$ preserves the particle number ($M/2$ particles with $M$ the size of the spin basis) but does not preserve the spin. Hence, in general,
+\begin{equation} \label{eq:BCS_ph_full}
+     \ket{\Phi_{\BCS}} = \prod_p \qty( \frac{1+g_p \cre{a}{p_\upar}\anh{a}{p_\dwar} }{\sqrt{1+\abs*{g_p}^2}} ) \ket{1\dwar2\dwar\ldots M\dwar}
+\end{equation}
+Then, transform the Hamiltonian  (the one-body part) from
+\begin{widetext}
+\begin{equation}
+ \hat{H}^{1-body} = \sum_{pq} \left( h_{p\upar q\upar} \cre{a}{p\upar}\anh{a}{q\upar}+h_{p\upar q\dwar} \cre{a}{p\upar}\anh{a}{q\dwar}+h_{p\dwar q\upar} \cre{a}{p\dwar}\anh{a}{q\upar}+h_{p\dwar q\dwar} \cre{a}{p\dwar}\anh{a}{q\dwar} \right)   
+\end{equation}
+to the ph basis
+\begin{equation}
+ \hat{H^{ph}}^{1-body} = \sum_{pq} \left( h_{p\upar q\upar} \cre{c}{p\upar}\anh{c}{q\upar}+h_{p\upar q\dwar} \cre{c}{p\upar}\cre{c}{q\dwar}+h_{p\dwar q\upar} \anh{c}{p\dwar}\anh{c}{q\upar}+h_{p\dwar q\dwar} \anh{c}{p\dwar}\cre{c}{q\dwar} \right)   
+\end{equation}
+such that 
+\begin{equation}
+\langle1\dwar2\dwar\ldots M\dwar |\hat{H^{ph}}^{1-body}|1\dwar2\dwar\ldots M\dwar \rangle=\langle 0 |\hat{H}^{1-body}| 0 \rangle=0    
+\end{equation} 
+\end{widetext}
+(probably same holds for the two-body part $\hat{H^{ph}}^{2-body}$). And, since the BCS wavefunction in the ph form preserves the number of particles,
+\begin{equation}
+ \sum_{pq} \langle \Phi_{\BCS} |h_{p\upar q\dwar} \cre{c}{p\upar}\cre{c}{q\dwar}|\Phi_{\BCS}\rangle =0,
+\end{equation}
+\begin{equation}
+ \sum_{pq} \langle \Phi_{\BCS} |h_{p\dwar q\upar} \anh{c}{p\dwar}\anh{c}{q\upar}|\Phi_{\BCS}\rangle =0
+\end{equation}
+and only the energy contributions are (from the particle conserving terms)
+\begin{equation}
+ \sum_{pq} \langle \Phi_{\BCS} |h_{p\upar q\upar} \cre{c}{p\upar}\anh{c}{q\upar}+h_{p\dwar q\dwar} \anh{c}{p\dwar}\cre{c}{q\dwar}|\Phi_{\BCS}\rangle 
+\end{equation}
+On the other hand, the wavefunction in the ph basis contains $M/2$ electrons Eq.~\ref{eq:BCS_ph_full}. But, we say we are interested in $2N \; \upar$ electrons in our system, so we introduce the Lagrangian and the chemical potential
+\begin{equation}
+    L = E_\BCS + 2\mu (\Tr{{}^1\bD^\upar}-N)
+\end{equation}
+right? (This makes it equivalent to what we did in the main text). Provided we solve the problem, and want to do BCCSD, we will have (for the dimer)
+\begin{equation}
+       |\Phi_{BCCSD}^{dimer}\rangle = e^\textrm{T} \left(c_0 | 1\dwar 2\dwar \rangle + c_1 | 1\upar2\dwar\rangle + c_2|1\dwar2\upar\rangle+c_3|1\upar2\upar\rangle \right)
+\end{equation}
+with 
+\begin{equation}
+    \textrm{T} =...
+\end{equation}
+
+}
+
