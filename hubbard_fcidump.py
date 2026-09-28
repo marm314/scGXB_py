@@ -101,15 +101,23 @@ def write_fcidump(filename, row_sites, col_sites, U, t, tiprime,
         for i in range(1, n_sites + 1):
             f.write(f"{i:6d} {i:6d} {i:6d} {i:6d} {U:20.12f}\n")
 
-        # --- one-body: nearest-neighbor hopping, h_ij = -t ---
-        h_nn = -t + 0.0  # "+ 0.0" avoids a cosmetic "-0.000..." when t == 0
-        for i, j in nn_bonds:
-            f.write(f"{i:6d} {j:6d} {0:6d} {0:6d} {h_nn:20.12f}\n")
-
-        # --- one-body: next-nearest-neighbor (diagonal) hopping, h_ij = -t' ---
+        # --- one-body: nearest- and next-nearest-neighbor hopping ------------
+        # For small/degenerate lattice dimensions (e.g. a 1x2 dimer), a
+        # "diagonal" bond can land on the SAME site pair as a nearest-
+        # neighbor one (PBC wraps both directions onto it). Writing that as
+        # two separate lines for the same (i,j) would have the reader's
+        # h1e[p,q]=val overwrite -t with -t' (or vice versa) instead of
+        # combining them -- merge into one line per unique pair instead, so
+        # overlapping bonds add (h_ij = -t - t') rather than clobber.
+        h_nn  = -t + 0.0        # "+ 0.0" avoids a cosmetic "-0.000..." at 0
         h_nnn = -tiprime + 0.0
+        bonds = {}
+        for i, j in nn_bonds:
+            bonds[(i, j)] = bonds.get((i, j), 0.0) + h_nn
         for i, j in nnn_bonds:
-            f.write(f"{i:6d} {j:6d} {0:6d} {0:6d} {h_nnn:20.12f}\n")
+            bonds[(i, j)] = bonds.get((i, j), 0.0) + h_nnn
+        for i, j in sorted(bonds):
+            f.write(f"{i:6d} {j:6d} {0:6d} {0:6d} {bonds[(i, j)]:20.12f}\n")
 
         # --- core energy ---
         f.write(f"{0:6d} {0:6d} {0:6d} {0:6d} {core_energy:20.12f}\n")
