@@ -371,6 +371,10 @@ w_ref, W_ref = np.linalg.eigh(H_ref)
 print(f"BCS guess: Delta_guess = {Delta_guess:.4f} | mu_guess = {mu_g:+.4f} | "
       f"quasiparticle spread = [{w_ref.min():.4f}, {w_ref.max():.4f}]")
 
+E_rhfb = (np.einsum('pq,qp->', h1e, P0) + 0.5 * np.einsum('pq,qp->', veff_full(P0), P0)
+          + np.einsum('pq,qp->', Panom0, Delta0) + core_energy)
+print(f"RHFB total energy (BCS-ansatz mean-field reference) : {E_rhfb.real:.8f}")
+
 Sz = np.diag([1.0] * n + [-1.0] * n)
 
 
