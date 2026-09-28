@@ -8,14 +8,15 @@ an FCIDUMP-like file (see hubbard_fcidump.py).
 This is the finite-temperature counterpart of the T=0 real-frequency-
 contour scGWB translated from QuAcK's Fortran (see
 scgwb_hubbard_fortran_grids.py, which keeps that T=0/Gauss-Legendre-grid
-version unchanged): same physics (full vMAT, no RI -- that comes later),
-same Nambu he/hh/ee/eh block structure and sign_XoB convention, but now
-built on IR/sparse-sampling Matsubara grids (sparse_ir), with Fermi-Dirac
-occupation instead of a sharp T=0 cutoff -- i.e. structured exactly like
-scgw_hubbard.py (finite-T scGW), generalized to the 2n x 2n Bogoliubov/
-Nambu space. See that file's docstring for the shared IR-basis/DIIS
-conventions; only what's genuinely different for the Nambu case is
-documented below.
+version unchanged): same physics and same Nambu he/hh/ee/eh block
+structure and sign_XoB convention, but now built on IR/sparse-sampling
+Matsubara grids (sparse_ir), with Fermi-Dirac occupation instead of a
+sharp T=0 cutoff, and using the exact (possibly signed) RI factorization
+scgw_hubbard.py uses instead of the full vMAT tensor -- i.e. structured
+exactly like scgw_hubbard.py (finite-T scGW), generalized to the 2n x 2n
+Bogoliubov/Nambu space. See that file's docstring for the shared
+IR-basis/DIIS/RI conventions; only what's genuinely different for the
+Nambu case is documented below.
 
 Reference (fixed) Green's function G0: built from a single BCS-ansatz
 mean-field guess (F0, Delta0, mu0), diagonalized ONCE into 2n Bogoliubov
@@ -36,75 +37,60 @@ beta->infinity), dR = -dG_ao(tau=beta^-) from the IR-fitted correlated
 part of G. P = 2*R_ao[:n,:n], Panom = R_ao[:n,n:] (same convention as
 the T=0 file and rhfb.py).
 
-Chi0(tau_B)/Sigma_c(tau_F): the standard real-Matsubara generalization of
-the T=0 file's validated he/hh/ee/eh block pattern. Sigma_c's index
-pattern was checked directly against the T=0 file's validated pattern.
-Chi0's overall sign/prefactor was pinned down against an INDEPENDENT,
-convention-free reference: Mauricio's Hubbard-dimer notes (real-time,
-T=0 Gorkov formalism) give the exact closed-form static (omega->0)
-density-density polarizability for the s-wave-paired RHFB branch,
-P^(+)_ij(0) = -(t^2/(2*eps_qp^3)) * nu_i*nu_j, nu=(1,-1) -- both the
-T=0 Fortran-validated file AND this file's Chi0 (density-density block
-only; the rest is multiplied by zero in vMAT for a pure on-site Hubbard
-interaction, which has no cross-site two-body integrals, so it never
-matters for Wp/Sigma_c here) now match that closed form exactly:
-  Chi0[p+q*n,r+s*n](tau) = -2*{ G(tau)[q,s]*G(beta-tau)[r,p]
-                               + sign_XoB*G(tau)[q,n+s]*G(beta-tau)[n+r,p] }
-  Sigma_c_he[i,j](tau)     = -sum_kl G(tau)[k,l]      * Wc[k+i*n, j+l*n]
-  Sigma_c_hh[i,n+j](tau)   = -sign_XoB*sum_kl G(tau)[k,n+l] * Wc[k+i*n, l+j*n]
-  Sigma_c_ee[n+i,j](tau)   = -sign_XoB*sum_kl G(tau)[n+k,l] * Wc[i+k*n, j+l*n]
-  Sigma_c_eh[n+i,n+j](tau) = -sum_kl G(tau)[n+k,n+l] * Wc[i+k*n, l+j*n]
-with Wc = Wp - v (correlation-only screened interaction, matching
-scgw_hubbard.py's convention -- the bare-v exchange is already in the
-static/Fock energy, so subtracting it here avoids double-counting it in
-Sigma_c/Ec).
+Chi0(tau_B)/Sigma_c(tau_F): built via the RI auxiliary index (P,Q), NOT
+the bare vMAT tensor, using the SAME B_P/sign_P factorization
+scgw_hubbard.py builds via ri_from_eri() -- (pq|rs) = sum_P sign_P
+B_Ppq B_Prs. Every one of the 4 Nambu blocks reduces to a "sandwich"
+Tr/matrix-product formula, DESPITE the underlying bare-vMAT index
+patterns for hh/ee/eh genuinely differing from he's (Sigma_hh needs
+(k+i)(l+j)-type packing where Sigma_ee needs (i+k)(j+l)-type packing,
+etc.) -- this is because B_P is a SYMMETRIC matrix (B_Ppq=B_Pqp,
+guaranteed by the ERI's bra/ket symmetry (ab|cd)=(ba|cd)=(ab|dc) for
+real orbitals, which forces every nonzero-eigenvalue eigenvector of the
+reshaped ERI matrix to be symmetric), and that symmetry absorbs exactly
+the index reorderings that differ block-to-block:
+  Pi_PQ(tau) = -2*{ Tr[B_P.G_he(tau).B_Q.G_he(beta-tau)]
+                   + sign_XoB*Tr[B_P.G_hh(tau).B_Q.G_ee(beta-tau)] }
+  Sigma_c_X[i,j](tau) = -coeff_X * sum_PQ Wc_PQ(tau) * (B_P.G_X(tau).B_Q)[i,j]
+    X in {he,hh,ee,eh}; coeff_he=coeff_eh=1, coeff_hh=coeff_ee=sign_XoB
+with Wc_PQ = Wp_PQ - v_PQ (v_PQ=sign_P*delta_PQ; correlation-only
+screened interaction, matching scgw_hubbard.py's convention -- the
+bare-v exchange is already in the static/Fock energy, so subtracting it
+here avoids double-counting it in Sigma_c/Ec). This ALSO fixes the
+Chi0 tau<->beta-tau symmetry bug the earlier full-vMAT version had (see
+git history): a cyclic-trace argument (Tr[M]=Tr[M^T], using that B_P,
+B_Q, G_he, and G_hh/G_ee^T are all real symmetric matrices) shows
+Pi_PQ(tau)=Pi_PQ(beta-tau) identically, for BOTH the normal and
+anomalous trace terms above, regardless of whether B_P/B_Q have any
+"bond" (off-diagonal) character -- unlike the bare pair-index
+Chi0[(p,q),(r,s)] element an earlier version of this file used (see git
+history), which was only guaranteed that symmetry for p=q,r=s and
+silently zeroed the rest. Verified: this RI implementation reproduces
+the earlier full-vMAT version's converged energy, Ec, and iteration
+trace EXACTLY (an exact reformulation, not an approximation, for the
+on-site Hubbard case). The off-diagonal fix itself could NOT be
+directly demonstrated numerically on this specific system, though: for
+pure on-site Hubbard, naux=n and every auxiliary mode B_P is a PURE
+density mode (diagonal, no bond/off-diagonal character at all, since
+there is no cross-site two-body integral to give it any) -- so this
+system's RI basis has nothing in it for the old bug to have broken in
+the first place. The fix is guaranteed by the cyclic-trace proof above
+(which assumes nothing about B_P's structure), not by a test run here;
+it would need a Hamiltonian with real cross-site interactions (where
+B_P has genuine bond character) to exercise directly.
 
 Galitskii-Migdal energy: same IR-coefficient-space trick as
 scgw_hubbard.py (Ec = -sum_l par_l Tr[cS_l . cG_l]), restricted to the
 Nambu "first n rows of Sigma_c times first n columns of G" trace (the
 same restriction validated in the T=0 file).
 
-KNOWN LIMITATION #1: not yet cross-checked against a compiled finite-T
+KNOWN LIMITATION: not yet cross-checked against a compiled finite-T
 Fortran reference (unlike the T=0 file, which was validated bit-for-bit
 against QuAcK's scGWB_AO_itau_iw.f90). The formulas above were derived
 and cross-checked as described, and Tr[P]=nelec conservation + the
 beta->large-value limit (should approach the T=0 file's converged
 answer) are reasonable internal sanity checks to run before trusting
 production numbers from this file.
-
-KNOWN LIMITATION #2 (root-caused, NOT fixed here): Chi0(tau_B) is fit
-with sparse_ir's BOSONIC basis/sampling (stB.fit/swB.evaluate), which
-only represents functions that are EVEN under tau -> beta-tau. The bare
-(non-RI) Chi0[(p,q),(r,s)](tau) built directly in the site-pair basis is
-only guaranteed that symmetry for the DIAGONAL (density-density, p=q
-and r=s) elements; for genuinely off-diagonal ("bond", p!=q or r!=s)
-elements it instead satisfies the DIFFERENT relation
-Chi0[(p,q),(r,s)](beta-tau) = Chi0[(s,r),(q,p)](tau) -- a relation
-between two DISTINCT matrix elements, not a symmetry of one element by
-itself. Those off-diagonal elements can have a genuine odd-under-
-tau->beta-tau component (verified numerically: it is exactly
-antisymmetric, not merely small), which stB.fit silently discards,
-giving an incorrectly-exact-zero result for them at every bosonic
-frequency, not just nu=0.
-  This is HARMLESS for the pure on-site Hubbard interaction used so far:
-vMAT there is nonzero ONLY at the fully-diagonal packed positions (no
-cross-site two-body integrals), so Wp/Sigma_c/Ec never touch the broken
-off-diagonal block anyway (verified: the diagonal block alone already
-reproduces both the T=0 Fortran-validated file AND an independent
-closed-form check -- Mauricio's Hubbard-dimer notes' static P^(+)_ij(0)
-formula for the s-wave-paired branch -- exactly).
-  It WOULD corrupt the physics for any Hamiltonian with nonzero cross-
-site two-body integrals. The likely fix: switch from the bare vMAT
-construction to the RI/auxiliary-index one scgw_hubbard.py uses,
-Pi_PQ(tau) = -2*Tr[B_P G(tau) B_Q G(beta-tau)]. For real symmetric
-B_P, B_Q, G(tau), a cyclic-trace argument gives
-Tr[B_P G(tau) B_Q G(beta-tau)] = Tr[B_P G(beta-tau) B_Q G(tau)]
-identically -- i.e. Pi_PQ(tau) = Pi_PQ(beta-tau) ALWAYS holds for the
-trace-based RI construction, regardless of whether B_P/B_Q have any
-"bond" (off-diagonal) character, unlike the bare pair-index element.
-This is not yet implemented or verified for the Nambu anomalous
-(hh/ee) term specifically (only argued for the normal/he-only trace
-above) -- that piece still needs checking before relying on it.
 
 Dependencies:  pip install pyscf sparse-ir
 """
@@ -200,6 +186,20 @@ def read_fcidump(filename):
     return norb, nelec, ms2, h1e, eri, core_energy
 
 
+def ri_from_eri(eri, tol=1e-10):
+    """Exact, possibly SIGNED RI factorization (pq|rs) = sum_P sign_P
+    B_Ppq B_Prs. Identical to scgw_hubbard.py's -- see there for details."""
+    n = eri.shape[0]
+    M = eri.reshape(n * n, n * n)
+    if not np.allclose(M, M.T, atol=1e-10):
+        raise ValueError("ERI tensor is not symmetric under (pq)<->(rs)")
+    w, v = np.linalg.eigh(M)
+    keep = np.abs(w) > tol
+    sign = np.sign(w[keep])
+    Bflat = v[:, keep] * np.sqrt(np.abs(w[keep]))[None, :]
+    return Bflat.T.reshape(int(keep.sum()), n, n), sign
+
+
 def nearest_even(x):
     lo = 2 * int(np.floor(x / 2.0))
     hi = lo + 2
@@ -236,34 +236,33 @@ else:
     ref_E = np.einsum('pq,qp->', h1e, gamma_core) + core_energy
 print(f"{ref_label}: E = {ref_E:.8f} | nmo (sites) = {n}")
 
-# ---- full (packed) interaction matrix, NO RI: vMAT[a+b*n,c+d*n]=(ab|cd) ----
-vMAT = np.zeros((n * n, n * n))
-for a in range(n):
-    for b in range(n):
-        for c in range(n):
-            for d in range(n):
-                vMAT[a + b * n, c + d * n] = eri[a, b, c, d]
+# ============ 1b. Exact RI integrals B[P,p,q] (site basis, no AO->MO) =======
+B, sign = ri_from_eri(eri)
+naux = B.shape[0]
+n_attr = int((sign < 0).sum())
+print(f"RI:  naux = {naux}" +
+      (f"  ({n_attr} attractive/signed auxiliary mode(s))" if n_attr else ""))
 
 
 def veff_full(dm):
-    J = np.zeros((n, n)); K = np.zeros((n, n))
-    for i in range(n):
-        for j in range(n):
-            for k in range(n):
-                for l in range(n):
-                    J[i, j] += dm[k, l] * vMAT[l + k * n, j + i * n]
-                    K[i, j] += dm[k, l] * vMAT[j + k * n, l + i * n]
+    """J[dm] - 1/2 K[dm] from the (possibly signed) RI factorization --
+    identical to scgw_hubbard.py's/rhfb.py's veff()."""
+    J = np.einsum('P,Ppq,P->pq', sign, B, np.einsum('Prs,rs->P', B, dm))
+    K = np.einsum('P,Ppr,rs,Psq->pq', sign, B, dm, B, optimize=True)
     return J - 0.5 * K
 
 
 def pairing_delta_full(panom):
-    D = np.zeros((n, n))
-    for i in range(n):
-        for j in range(n):
-            for k in range(n):
-                for l in range(n):
-                    D[i, j] += SIGMA * panom[k, l] * vMAT[i + k * n, j + l * n]
-    return D
+    """Delta[i,j] = SIGMA * sum_P sign_P (B_P @ Panom @ B_P)[i,j] -- the
+    SAME "sandwich" contraction pattern as the exchange term K in
+    veff_full(), NOT the Hartree/J one: the bare-vMAT formula this
+    replaces is Delta[i,j] = SIGMA*sum_kl Panom[k,l]*vMAT[i+k*n,j+l*n],
+    and substituting vMAT[i+k*n,j+l*n]=sum_P sign_P B_P[i,k]*B_P[j,l]
+    (B_P symmetric) gives sum_P sign_P*(B_P@Panom@B_P)[i,j] directly --
+    the same structure K has, not J (verified by explicit derivation,
+    not by analogy: the raw vMAT index pattern here is NOT the same as
+    either J's or K's, but B_P's symmetry collapses it onto K's form)."""
+    return SIGMA * np.einsum('P,Ppr,rs,Psq->pq', sign, B, panom, B, optimize=True)
 
 
 def bogoliubov_matrix(F_, Delta_, mu_):
@@ -429,45 +428,47 @@ for it in range(1, MAXITER + 1):
     GtB = np.einsum('lt,lpq->tpq', UF_tauB, cF); GtB += G0_ao_tau(tauB)
     GtBr = np.einsum('lt,lpq->tpq', UF_tauBr, cF); GtBr += G0_ao_tau(BETA - tauB)
 
-    # ---- Chi0(tau_B): Nambu he/hh/ee/eh polarizability bubble --------------
-    Chi0_t = np.zeros((len(tauB), n * n, n * n))
-    for k in range(len(tauB)):
-        Gt, Gb = GtB[k], GtBr[k]
-        for p in range(n):
-            for q in range(n):
-                for r in range(n):
-                    for s in range(n):
-                        val = Gt[q, s] * Gb[r, p] + SIGN_XOB * Gt[q, n + s] * Gb[n + r, p]
-                        Chi0_t[k, p + q * n, r + s * n] += -2.0 * val
+    # ---- Chi0(tau_B): Nambu he/hh/ee/eh polarizability bubble, RI ---------
+    # Pi_PQ(tau) = -2*{Tr[B_P.G_he(tau).B_Q.G_he(beta-tau)]
+    #                 + sign_XoB*Tr[B_P.G_hh(tau).B_Q.G_ee(beta-tau)]}
+    G_he_t, G_hh_t = GtB[:, :n, :n], GtB[:, :n, n:]
+    G_he_b, G_ee_b = GtBr[:, :n, :n], GtBr[:, n:, :n]
+    T_he = np.einsum('Ppq,tqr->tPpr', B, G_he_t, optimize=True)
+    T_hh = np.einsum('Ppq,tqr->tPpr', B, G_hh_t, optimize=True)
+    Chi0_t = (-2.0) * (np.einsum('tPpr,Qrs,tsp->tPQ', T_he, B, G_he_b, optimize=True)
+                       + SIGN_XOB * np.einsum('tPpr,Qrs,tsp->tPQ', T_hh, B, G_ee_b, optimize=True))
     Chi0_iv = swB.evaluate(stB.fit(Chi0_t, axis=0), axis=0).real
 
-    # ---- screened interaction: Wp = v(1-Chi0.v)^-1 Chi0 v + v, full vMAT --
+    # ---- screened interaction: W = (1-v.Chi0)^-1 v, Wc = W - v, RI (naux) -
+    Vaux = np.diag(sign)
     Wc_iv = np.empty_like(Chi0_iv)
-    Iaux = np.eye(n * n)
+    Iaux = np.eye(naux)
     for k in range(Chi0_iv.shape[0]):
-        A = Iaux - Chi0_iv[k] @ vMAT
         try:
-            X = np.linalg.solve(A, Chi0_iv[k] @ vMAT)
+            W_k = np.linalg.solve(Iaux - Vaux @ Chi0_iv[k], Vaux)
         except np.linalg.LinAlgError:
             raise RuntimeError(
-                "(1 - Chi0.v) is singular at a bosonic Matsubara point: a "
+                "(1 - v.Chi0) is singular at a bosonic Matsubara point: a "
                 "pairing/CDW-type RPA instability was hit."
             )
-        Wc_iv[k] = vMAT @ X                                  # Wc = Wp - v
+        Wc_iv[k] = W_k - Vaux
     Wc_tF = np.einsum('lt,lPQ->tPQ', UB_tauF, swB.fit(Wc_iv, axis=0).real)
 
-    # ---- Sigma_c(tau_F): he/hh/ee/eh blocks, Sigma_c = -G.Wc --------------
+    # ---- Sigma_c(tau_F): he/hh/ee/eh blocks, RI --------------------------
+    # Sigma_c_X[i,j](tau) = -coeff_X * sum_PQ Wc_PQ(tau) * (B_P.G_X(tau).B_Q)[i,j]
+    # X in {he,hh,ee,eh}; coeff_he=coeff_eh=1, coeff_hh=coeff_ee=sign_XoB.
+    G_he_f, G_hh_f = GtF[:, :n, :n], GtF[:, :n, n:]
+    G_ee_f, G_eh_f = GtF[:, n:, :n], GtF[:, n:, n:]
     Sc_t = np.zeros((len(tauF), nn, nn))
-    for k in range(len(tauF)):
-        Gt, Wc = GtF[k], Wc_tF[k]
-        for i in range(n):
-            for j in range(n):
-                for kk in range(n):
-                    for l in range(n):
-                        Sc_t[k, i, j] -= Gt[kk, l] * Wc[kk + i * n, j + l * n]
-                        Sc_t[k, i, n + j] -= SIGN_XOB * Gt[kk, n + l] * Wc[kk + i * n, l + j * n]
-                        Sc_t[k, n + i, j] -= SIGN_XOB * Gt[n + kk, l] * Wc[i + kk * n, j + l * n]
-                        Sc_t[k, n + i, n + j] -= Gt[n + kk, n + l] * Wc[i + kk * n, l + j * n]
+
+    def _sandwich(G_block):
+        M = np.einsum('Ppq,tqr->tPpr', B, G_block, optimize=True)
+        return np.einsum('tPpr,tPQ,Qrj->tpj', M, Wc_tF, B, optimize=True)
+
+    Sc_t[:, :n, :n] = -_sandwich(G_he_f)
+    Sc_t[:, :n, n:] = -SIGN_XOB * _sandwich(G_hh_f)
+    Sc_t[:, n:, :n] = -SIGN_XOB * _sandwich(G_ee_f)
+    Sc_t[:, n:, n:] = -_sandwich(G_eh_f)
     cS = stF.fit(Sc_t, axis=0)
     Sigma_c_iw_new = swF.evaluate(cS, axis=0)
     dS = np.max(np.abs(Sigma_c_iw_new - Sigma_c_iw))
