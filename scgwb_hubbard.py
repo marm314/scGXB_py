@@ -97,6 +97,7 @@ Dependencies:  pip install pyscf sparse-ir
 """
 
 import argparse
+import os
 import re
 import numpy as np
 from scipy.optimize import brentq
@@ -129,7 +130,43 @@ def parse_args():
                    help="pairing-channel coupling (Delta built from the "
                         "same bare interaction as J/K; default 1.0).")
     p.add_argument("--maxiter", type=int, default=200, help="max iterations.")
+    p.add_argument("--restart", default=None,
+                   help="path to a restart checkpoint (.npz). If the file "
+                        "exists, warm-start (P, Panom, Sigma_c) from it "
+                        "instead of cold-starting from the BCS-ansatz guess "
+                        "-- e.g. run at U=-2.0 with --restart run.npz, then "
+                        "run at U=-2.1 with the SAME --restart run.npz to "
+                        "pick up where the first run left off (P/Panom are "
+                        "in the site basis, portable across U; Sigma_c(iw) "
+                        "is re-interpolated onto whatever Matsubara grid "
+                        "the new run's beta/wmax produce -- no eigenbasis "
+                        "rotation is needed since Sigma_c is already kept "
+                        "in the AO/Nambu basis throughout this file). "
+                        "Whether or not it existed, the file is OVERWRITTEN "
+                        "at the end of this run with the current (P, Panom, "
+                        "Sigma_c), so a chain of runs can each feed the "
+                        "next.")
     return p.parse_args()
+
+
+def _interp_sigma_c(Sc_old, iwF_old, iwF_new):
+    """Re-interpolate a saved Sigma_c(iw) (shape (nw_old,nn,nn), AO/Nambu
+    basis) from its own fermionic Matsubara grid onto a NEW grid --
+    identical in spirit to scgw_hubbard.py's helper of the same name, see
+    there for the rationale (linear interpolation per matrix element
+    against Im(iwF) is plenty for a warm start)."""
+    w_old = np.imag(iwF_old)
+    w_new = np.imag(iwF_new)
+    order = np.argsort(w_old)
+    w_old_sorted = w_old[order]
+    Sc_old_sorted = Sc_old[order]
+    nn_ = Sc_old.shape[-1]
+    out = np.empty((len(w_new), nn_, nn_), complex)
+    for p in range(nn_):
+        for q in range(nn_):
+            out[:, p, q] = (np.interp(w_new, w_old_sorted, Sc_old_sorted[:, p, q].real)
+                            + 1j * np.interp(w_new, w_old_sorted, Sc_old_sorted[:, p, q].imag))
+    return out
 
 
 _args = parse_args()
@@ -407,6 +444,20 @@ def diis_step(hist_vecs, hist_errs, current, raw, mix=MIX, max_hist=DIIS_MAX_HIS
 # ========================= 5. self-consistency loop ========================
 F, Delta = F0.copy(), Delta0.copy()
 Sigma_c_iw = np.zeros((len(iwF), nn, nn), complex)
+
+if _args.restart and os.path.exists(_args.restart):
+    ckpt = np.load(_args.restart)
+    F = h1e + veff_full(ckpt["P"])
+    Delta = pairing_delta_full(ckpt["Panom"])
+    Sc_old = ckpt["Sigma_c_re"] + 1j * ckpt["Sigma_c_im"]
+    Sigma_c_iw = _interp_sigma_c(Sc_old, ckpt["iwF_im"] * 1j, iwF)
+    print(f"Restart: warm-started (P, Panom, Sigma_c) from {_args.restart} "
+          f"(saved at nelec={float(ckpt['nelec']):.4g}, beta={float(ckpt['beta']):.4g}, "
+          f"converged={bool(ckpt['converged'])}).")
+elif _args.restart:
+    print(f"Restart: {_args.restart} not found, cold-starting "
+          f"(will be created at the end of this run).")
+
 diis_hist_vecs, diis_hist_errs = [], []
 E_old = ref_E
 idx = np.arange(nn)
@@ -501,15 +552,25 @@ for it in range(1, MAXITER + 1):
     print(f"it {it:3d}  E = {E_tot:.8f}  Ec = {Ec.real:.6f}  mu = {mu:+.4f}  "
           f"Tr[P] = {np.trace(P):.6f}  ||Panom|| = {np.linalg.norm(Panom):.4e}  "
           f"|dSigma| = {dS:.2e}  IR-decay = {decay:.1e}")
-    if abs(E_tot - E_old) < E_TOL and dS < S_TOL:
+    converged = abs(E_tot - E_old) < E_TOL and dS < S_TOL
+    if converged:
         print("Converged.")
         break
     E_old = E_tot
+else:
+    converged = False
 
 print(f"\nscGWB total energy : {E_tot:.8f}")
 print(f"{ref_label} total energy  : {ref_E:.8f}")
 print(f"GM correlation     : {Ec.real:.8f}")
 print(f"Tr[P] (should be nelec={nelec}): {np.trace(P):.6f}")
+
+if _args.restart:
+    np.savez(_args.restart, P=P, Panom=Panom,
+             Sigma_c_re=Sigma_c_iw.real, Sigma_c_im=Sigma_c_iw.imag,
+             iwF_im=np.imag(iwF), beta=BETA, nelec=nelec, converged=converged)
+    print(f"Restart: saved (P, Panom, Sigma_c) to {_args.restart} "
+          f"(converged={converged}).")
 
 np.set_printoptions(precision=6, suppress=True, linewidth=200)
 print(f"\nConverged normal density matrix in the site basis, 1 spin channel "

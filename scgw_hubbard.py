@@ -39,6 +39,7 @@ hubbard_fcidump.py.
 """
 
 import argparse
+import os
 import re
 import numpy as np
 from scipy.optimize import brentq
@@ -88,7 +89,44 @@ def parse_args():
                         "of --init, so all three should converge to the "
                         "same final scGW answer PROVIDED the guess landed "
                         "in the right basin to begin with.")
+    p.add_argument("--restart", default=None,
+                   help="path to a restart checkpoint (.npz). If the file "
+                        "exists, warm-start (dF, Sigma_c) from it instead "
+                        "of cold-starting at zero -- e.g. run at U=-2.0 "
+                        "with --restart run.npz, then run at U=-2.1 with "
+                        "the SAME --restart run.npz to pick up where the "
+                        "first run left off (site-basis density and "
+                        "self-energy are saved/restored, so this works "
+                        "even though the two runs' RHF eigenbases differ; "
+                        "Sigma_c(iw) is re-interpolated onto whatever "
+                        "Matsubara grid the new run's beta/wmax produce). "
+                        "Whether or not it existed, the file is OVERWRITTEN "
+                        "at the end of this run with the current (dF, "
+                        "Sigma_c), so a chain of runs can each feed the "
+                        "next.")
     return p.parse_args()
+
+
+def _interp_sigma_c(Sc_old, iwF_old, iwF_new):
+    """Re-interpolate a saved Sigma_c(iw) (shape (nw_old,n,n)) from its own
+    fermionic Matsubara grid onto a NEW grid (possibly different size,
+    since wmax -- hence the IR basis and its sparse sampling points --
+    depends on U through the RHF spectral spread). Linear interpolation
+    per matrix element (real/imag parts separately) against Im(iwF) is
+    plenty for a warm start: any residual error is corrected by the
+    self-consistency loop itself within a few iterations."""
+    w_old = np.imag(iwF_old)
+    w_new = np.imag(iwF_new)
+    order = np.argsort(w_old)
+    w_old_sorted = w_old[order]
+    Sc_old_sorted = Sc_old[order]
+    n = Sc_old.shape[-1]
+    out = np.empty((len(w_new), n, n), complex)
+    for p in range(n):
+        for q in range(n):
+            out[:, p, q] = (np.interp(w_new, w_old_sorted, Sc_old_sorted[:, p, q].real)
+                            + 1j * np.interp(w_new, w_old_sorted, Sc_old_sorted[:, p, q].imag))
+    return out
 
 _args = parse_args()
 FCIDUMP_FILE  = _args.fcidump
@@ -385,6 +423,22 @@ def diis_step(hist_vecs, hist_errs, current, raw, mix=MIX, max_hist=DIIS_MAX_HIS
 # ========================= 5. self-consistency loop ========================
 Sc_iw = np.zeros((len(iwF), nmo, nmo), complex)
 dF    = np.zeros((nmo, nmo))
+
+if _args.restart and os.path.exists(_args.restart):
+    ckpt = np.load(_args.restart)
+    gamma_ao_old = ckpt["gamma_ao"]
+    gamma_mo_old = C.T @ gamma_ao_old @ C          # AO -> current MO basis (S=I)
+    dF = veff_mo(gamma_mo_old - gamma_hf0)
+    Sc_ao_old = ckpt["Sigma_c_ao_re"] + 1j * ckpt["Sigma_c_ao_im"]
+    Sc_ao_new = _interp_sigma_c(Sc_ao_old, ckpt["iwF_im"] * 1j, iwF)
+    Sc_iw = np.einsum('pi,fpq,qj->fij', C, Sc_ao_new, C)   # AO -> current MO basis
+    print(f"Restart: warm-started (dF, Sigma_c) from {_args.restart} "
+          f"(saved at nelec={float(ckpt['nelec']):.4g}, beta={float(ckpt['beta']):.4g}, "
+          f"converged={bool(ckpt['converged'])}).")
+elif _args.restart:
+    print(f"Restart: {_args.restart} not found, cold-starting "
+          f"(will be created at the end of this run).")
+
 diis_hist_vecs, diis_hist_errs = [], []
 E_old, mu = ref_E, 0.5*(eps[nocc-1] + eps[nocc])
 
@@ -460,16 +514,28 @@ for it in range(1, MAXITER+1):
     decay = np.max(np.abs(cF[-1]))/max(np.max(np.abs(cF[0])), 1e-300)
     print(f"it {it:2d}  E = {E_tot:.8f}  Ec = {Ec:.6f}  mu = {mu:.4f}  "
           f"Tr dgam = {np.trace(dgam):+.2e}  |dSigma| = {dS:.2e}  IR-decay = {decay:.1e}")
-    if abs(E_tot - E_old) < E_TOL and dS < S_TOL:
+    converged = abs(E_tot - E_old) < E_TOL and dS < S_TOL
+    if converged:
         print("Converged.")
         break
     E_old = E_tot
+else:
+    converged = False
 
 print(f"\nscGW total energy : {E_tot:.8f}")
 print(f"{ref_label} total energy  : {ref_E:.8f}")
 print(f"GM correlation    : {Ec:.8f}")
 n_occ = np.linalg.eigvalsh(gamma)[::-1]
 print("nat-orb occupations (top 8):", np.array2string(n_occ[:8], precision=4))
+
+if _args.restart:
+    gamma_ao = C @ gamma @ C.T
+    Sigma_c_ao = np.einsum('pi,fpq,qj->fij', C, Sc_iw, C)
+    np.savez(_args.restart, gamma_ao=gamma_ao,
+             Sigma_c_ao_re=Sigma_c_ao.real, Sigma_c_ao_im=Sigma_c_ao.imag,
+             iwF_im=np.imag(iwF), beta=BETA, nelec=nelec, converged=converged)
+    print(f"Restart: saved (dF, Sigma_c) to {_args.restart} "
+          f"(converged={converged}).")
 
 # ---- converged density matrix, rotated back to the site (FCIDUMP) basis,  -
 # ---- single spin channel (RHF: gamma_up = gamma_down = gamma_total/2) -----
