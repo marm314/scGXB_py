@@ -56,28 +56,29 @@ the index reorderings that differ block-to-block:
 with Wc_PQ = Wp_PQ - v_PQ (v_PQ=sign_P*delta_PQ; correlation-only
 screened interaction, matching scgw_hubbard.py's convention -- the
 bare-v exchange is already in the static/Fock energy, so subtracting it
-here avoids double-counting it in Sigma_c/Ec). This ALSO fixes the
-Chi0 tau<->beta-tau symmetry bug the earlier full-vMAT version had (see
-git history): a cyclic-trace argument (Tr[M]=Tr[M^T], using that B_P,
-B_Q, G_he, and G_hh/G_ee^T are all real symmetric matrices) shows
-Pi_PQ(tau)=Pi_PQ(beta-tau) identically, for BOTH the normal and
-anomalous trace terms above, regardless of whether B_P/B_Q have any
-"bond" (off-diagonal) character -- unlike the bare pair-index
-Chi0[(p,q),(r,s)] element an earlier version of this file used (see git
-history), which was only guaranteed that symmetry for p=q,r=s and
-silently zeroed the rest. Verified: this RI implementation reproduces
-the earlier full-vMAT version's converged energy, Ec, and iteration
-trace EXACTLY (an exact reformulation, not an approximation, for the
-on-site Hubbard case). The off-diagonal fix itself could NOT be
-directly demonstrated numerically on this specific system, though: for
-pure on-site Hubbard, naux=n and every auxiliary mode B_P is a PURE
-density mode (diagonal, no bond/off-diagonal character at all, since
-there is no cross-site two-body integral to give it any) -- so this
-system's RI basis has nothing in it for the old bug to have broken in
-the first place. The fix is guaranteed by the cyclic-trace proof above
-(which assumes nothing about B_P's structure), not by a test run here;
-it would need a Hamiltonian with real cross-site interactions (where
-B_P has genuine bond character) to exercise directly.
+here avoids double-counting it in Sigma_c/Ec).
+
+CORRECTION (see git history for the earlier, mistaken claim): this RI
+rewrite does NOT fix a physics bug in the previous full-vMAT version.
+There wasn't one. The earlier version DID observe that a specific raw
+bare-pair-index Chi0[(p,q),(r,s)](tau) element, for off-diagonal (p!=q
+or r!=s), fits to exactly zero under sparse_ir's bosonic basis (which
+only spans functions even under tau->beta-tau, and that specific
+element is genuinely, exactly odd) -- but this NEVER corrupted Wp/
+Sigma_c/Ec, in the full-vMAT version either, because sparse_ir's fit()
+acts identically and independently on every matrix entry along the tau
+axis, and is therefore a LINEAR operation that commutes with any
+tau-independent linear contraction -- including "Chi0 @ vMAT" (the old
+full-vMAT sandwich) and the RI projection onto B_P used here. Verified
+directly: building Wc from the OLD (fit the raw n^2 x n^2 Chi0, then
+sandwich with the full vMAT) and NEW (RI-trace Pi_PQ, fit in the naux x
+naux space) routes, for a small test Hamiltonian with a genuine
+cross-site exchange-type integral (so B_P has real bond/off-diagonal
+character, unlike pure on-site Hubbard's purely-diagonal B_P). The two
+routes agree to ~1e-14 at every bosonic frequency tested -- i.e. this
+RI implementation is a computational reorganization (and a genuine
+efficiency win: the Chi0/Wp dimension drops from n^2 to naux), not a
+correctness fix.
 
 Galitskii-Migdal energy: same IR-coefficient-space trick as
 scgw_hubbard.py (Ec = -sum_l par_l Tr[cS_l . cG_l]), restricted to the
