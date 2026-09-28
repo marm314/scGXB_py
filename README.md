@@ -81,14 +81,23 @@ python3 scgw_hubbard.py [FCIDUMP_FILE] [--nelec N] [--beta BETA] [--init hf|core
   integer `N`, rounds down, e.g. `11` → guess built at `10`); the scGW
   loop itself still converges to the exact requested `N`.
 - `--beta BETA`: inverse temperature, in units of `1/t` (default `100`).
-- `--init {hf,core}`: how to build the fixed single-particle basis the
-  scGW loop runs in. `hf` (default) converges RHF first; `core` just
-  diagonalizes the bare one-body (hopping) Hamiltonian, skipping RHF
-  entirely. The self-consistency loop rebuilds the full mean field and
-  self-energy from scratch either way, so both converge to the *same*
-  final scGW energy and density matrix — `core` is a consistency check
-  (see `examples/run_scgw_hubbard_4x4_core_init.py`), or useful when RHF
-  itself is hard to converge (e.g. a degenerate half-filled shell).
+- `--init {hf,core,cdw}`: how to build the fixed single-particle basis
+  the scGW loop runs in. `hf` (default) converges RHF from PySCF's own
+  default starting guess; `core` just diagonalizes the bare one-body
+  (hopping) Hamiltonian, skipping RHF entirely; `cdw` converges RHF from
+  an explicit staggered starting density (all electrons on the
+  odd-numbered sites, none on the even ones), needed for the attractive
+  Hubbard model once `|U|>2t` per site at half filling, where the
+  uniform density is only a saddle point and the default guess gets
+  stuck there instead of sliding downhill to the true, lower CDW
+  minimum (see `examples/run_scgw_hubbard_dimer_attractive_U9.py`). The
+  self-consistency loop rebuilds the full mean field and self-energy
+  from scratch regardless of `--init`, so all three converge to the
+  *same* final scGW energy and density matrix **provided the guess
+  landed in the right basin to begin with** — `core` is a consistency
+  check (see `examples/run_scgw_hubbard_4x4_core_init.py`), or useful
+  when RHF itself is hard to converge (e.g. a degenerate half-filled
+  shell).
 
 Example:
 
@@ -249,6 +258,7 @@ the generated FCIDUMP:
 | `run_scgw_hubbard_4x4_core_init.py` | `FCIDUMP` | 2 | 10 | **core** | `--init` consistency check — same answer as the baseline from a different starting basis | 9 | −21.67110373 |
 | `run_scgw_hubbard_4x4_fractional_nelec.py` | `FCIDUMP` | 2 | **10.5** | hf | Fractional `--nelec` on the repulsive lattice | 13 | −21.42639936 |
 | `run_scgw_hubbard_4x4_fractional_nelec_attractive.py` | `FCIDUMP_attractive` | −2 | **9.95** | hf | Fractional `--nelec` on the attractive lattice (`10.5`, the repulsive example's value, does *not* converge here — `9.95` was picked to sit inside one of the narrow converging windows described above) | 16 | −28.54551498 |
+| `run_scgw_hubbard_dimer_attractive_U9.py` | `FCIDUMP_2e` | **−9** | 2 | **cdw** | 2-site dimer, `\|U\|/t=9>2`: the default `hf` guess converges to the wrong, higher-energy uniform saddle point (`E_RHF=-6.5`); `cdw` seeds RHF with a staggered starting density so it reaches the true CDW minimum (`E_RHF=-9.22222222`) instead | 10 | −9.22913892 |
 
 `rhfb.py` examples (same lattice; `RHF energy` is the guess reference RHFB is checked against):
 

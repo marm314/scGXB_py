@@ -1,0 +1,24 @@
+RHF (CDW-seeded): E = -9.22222222 | nmo (sites) = 2 | gap = 9.0000
+RI:  naux = 2  (2 attractive/signed auxiliary mode(s))
+IR:  Lambda = 2700 | L_F = 51 | L_B = 51
+it  1  E = -9.23408229  Ec = -0.011860  mu = -4.5000  Tr dgam = +0.00e+00  |dSigma| = 1.46e-01  IR-decay = 0.0e+00
+it  2  E = -9.23290815  Ec = -0.013278  mu = -4.5000  Tr dgam = +6.11e-17  |dSigma| = 9.72e-02  IR-decay = 3.3e-07
+it  3  E = -9.23198127  Ec = -0.014375  mu = -4.4999  Tr dgam = -1.29e-16  |dSigma| = 6.56e-02  IR-decay = 3.8e-07
+it  4  E = -9.23126692  Ec = -0.015208  mu = -4.4999  Tr dgam = +8.81e-17  |dSigma| = 4.48e-02  IR-decay = 4.0e-07
+it  5  E = -9.23072385  Ec = -0.015832  mu = -4.4999  Tr dgam = +5.50e-17  |dSigma| = 3.09e-02  IR-decay = 4.2e-07
+it  6  E = -9.22925235  Ec = -0.017469  mu = -4.4999  Tr dgam = -1.19e-16  |dSigma| = 1.34e-03  IR-decay = 4.5e-07
+it  7  E = -9.22913349  Ec = -0.017573  mu = -4.4999  Tr dgam = +9.56e-17  |dSigma| = 5.23e-05  IR-decay = 4.5e-07
+it  8  E = -9.22913880  Ec = -0.017569  mu = -4.4998  Tr dgam = +9.50e-17  |dSigma| = 1.14e-06  IR-decay = 4.5e-07
+it  9  E = -9.22913892  Ec = -0.017569  mu = -4.4998  Tr dgam = +1.30e-16  |dSigma| = 3.75e-07  IR-decay = 4.5e-07
+it 10  E = -9.22913892  Ec = -0.017569  mu = -4.4998  Tr dgam = -1.29e-16  |dSigma| = 3.38e-07  IR-decay = 4.5e-07
+Converged.
+
+scGW total energy : -9.22913892
+RHF (CDW-seeded) total energy  : -9.22222222
+GM correlation    : -0.01756889
+nat-orb occupations (top 8): [1.9989e+00 1.0563e-03]
+
+Converged density matrix in the site basis, 1 spin channel (Tr = 1.000000):
+[[0.985063 0.119105]
+ [0.119105 0.014937]]
+Site occupations (diagonal): [0.985063 0.014937]
