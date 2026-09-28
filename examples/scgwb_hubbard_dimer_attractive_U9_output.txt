@@ -1,0 +1,27 @@
+RHF: E = -6.50000000 | nmo (sites) = 2
+RI:  naux = 2  (2 attractive/signed auxiliary mode(s))
+BCS guess: Delta_guess = 2.0000 | mu_guess = -4.5000 | quasiparticle spread = [-4.1473, 4.1473]
+IR:  Lambda = 2488 | L_F = 50 | L_B = 50
+it   1  E = -9.23886590  Ec = -0.018251  mu = -4.5000  Tr[P] = 2.000000  ||Panom|| = 6.8624e-01  |dSigma| = 2.05e-01  IR-decay = 2.1e-07
+it   2  E = -9.23479295  Ec = -0.018067  mu = -4.5000  Tr[P] = 2.000000  ||Panom|| = 6.8609e-01  |dSigma| = 1.21e-01  IR-decay = 2.8e-08
+it   3  E = -9.23242506  Ec = -0.017930  mu = -4.5000  Tr[P] = 2.000000  ||Panom|| = 6.8601e-01  |dSigma| = 7.13e-02  IR-decay = 2.7e-08
+it   4  E = -9.23104418  Ec = -0.017830  mu = -4.5000  Tr[P] = 2.000000  ||Panom|| = 6.8597e-01  |dSigma| = 4.18e-02  IR-decay = 2.6e-08
+it   5  E = -9.23023858  Ec = -0.017758  mu = -4.5000  Tr[P] = 2.000000  ||Panom|| = 6.8596e-01  |dSigma| = 2.44e-02  IR-decay = 2.6e-08
+it   6  E = -9.22911183  Ec = -0.017596  mu = -4.5000  Tr[P] = 2.000000  ||Panom|| = 6.8597e-01  |dSigma| = 4.13e-04  IR-decay = 2.6e-08
+it   7  E = -9.22913405  Ec = -0.017575  mu = -4.5000  Tr[P] = 2.000000  ||Panom|| = 6.8598e-01  |dSigma| = 9.30e-05  IR-decay = 2.6e-08
+it   8  E = -9.22914030  Ec = -0.017569  mu = -4.5000  Tr[P] = 2.000000  ||Panom|| = 6.8598e-01  |dSigma| = 1.24e-07  IR-decay = 2.6e-08
+it   9  E = -9.22914030  Ec = -0.017569  mu = -4.5000  Tr[P] = 2.000000  ||Panom|| = 6.8598e-01  |dSigma| = 1.08e-09  IR-decay = 2.6e-08
+Converged.
+
+scGWB total energy : -9.22914030
+RHF total energy  : -6.50000000
+GM correlation     : -0.01756887
+Tr[P] (should be nelec=2): 2.000000
+
+Converged normal density matrix in the site basis, 1 spin channel (Tr = 1.000000):
+[[0.5      0.119105]
+ [0.119105 0.5     ]]
+
+Converged anomalous density matrix in the site basis (||Panom|| = 0.685983):
+[[0.485063 0.      ]
+ [0.       0.485063]]

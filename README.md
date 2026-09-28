@@ -14,6 +14,7 @@ Hubbard model on a lattice.
 | `hubbard_fcidump.py` | Writes an FCIDUMP-like file for the 2D Hubbard model (`U`, `t`, `t'`, periodic boundary conditions) on a `row_sites x col_sites` lattice. |
 | `scgw_hubbard.py` | scGW for a lattice Hamiltonian read from an FCIDUMP-like file. Same physics engine as `scgw_dg_v1.py`, but the molecule/AO integrals are replaced by a "custom Hamiltonian" RHF and an exact RI factorization built directly from the lattice integrals. |
 | `rhfb.py` | Restricted Hartree-Fock-Bogoliubov (RHFB) for a lattice Hamiltonian read from an FCIDUMP-like file — pairing/BCS-type mean field, for regimes (e.g. attractive `U`) where scGW's particle-hole RPA is not the right method. Shares its FCIDUMP reader, RHF/core guess, signed-RI factorization and DIIS mixing with `scgw_hubbard.py`. |
+| `scgwb_hubbard.py` | Finite-temperature scGW in the Nambu/Gorkov (Bogoliubov) formalism — same IR/sparse-sampling machinery as `scgw_hubbard.py`, generalized to the `2n x 2n` Nambu space so it can represent pairing (`Panom`), starting from a BCS-ansatz guess. `--sign-xob` controls the sign of the anomalous polarizability/self-energy terms; the default (`-1`, the physically-derived `chi0`) is RPA-unstable for a paired reference, so `+1` is needed for e.g. the attractive Hubbard dimer (see `examples/run_scgwb_hubbard_dimer_attractive_U9.py` and the module docstring). `scgwb_hubbard_fortran_grids.py` is a separate, T=0 real-frequency-contour version translated bit-for-bit from a validated Fortran reference. |
 | `examples/` | Ready-to-run 4x4 Hubbard lattice examples (repulsive and attractive `U`), including saved output. |
 
 ## Dependencies
@@ -259,6 +260,12 @@ the generated FCIDUMP:
 | `run_scgw_hubbard_4x4_fractional_nelec.py` | `FCIDUMP` | 2 | **10.5** | hf | Fractional `--nelec` on the repulsive lattice | 13 | −21.42639936 |
 | `run_scgw_hubbard_4x4_fractional_nelec_attractive.py` | `FCIDUMP_attractive` | −2 | **9.95** | hf | Fractional `--nelec` on the attractive lattice (`10.5`, the repulsive example's value, does *not* converge here — `9.95` was picked to sit inside one of the narrow converging windows described above) | 16 | −28.54551498 |
 | `run_scgw_hubbard_dimer_attractive_U9.py` | `FCIDUMP_2e` | **−9** | 2 | **cdw** | 2-site dimer, `\|U\|/t=9>2`: the default `hf` guess converges to the wrong, higher-energy uniform saddle point (`E_RHF=-6.5`); `cdw` seeds RHF with a staggered starting density so it reaches the true CDW minimum (`E_RHF=-9.22222222`) instead | 10 | −9.22913892 |
+
+`scgwb_hubbard.py` example (same dimer, Nambu/paired mean field instead of the CDW one above):
+
+| Runner script | FCIDUMP used | `U` | `nelec` | `--sign-xob` | Purpose | Iters | scGWB energy |
+|---|---|---|---|---|---|---|---|
+| `run_scgwb_hubbard_dimer_attractive_U9.py` | `FCIDUMP_2e` | **−9** | 2 | **+1** | Same 2-site dimer as the scGW example above, but starting from a BCS-ansatz *paired* reference (`E_RHF=-6.5` printed is the unbiased guess used only to seed it — the RHFB energy itself, `-9.2222...`, is never printed separately, see the module docstring). `--sign-xob 1` is required: the default `-1` (the physically-derived polarizability) is RPA-unstable for a paired reference. With `+1`, the converged energy matches the scGW example above to 5 significant figures — the exact particle-hole/pseudospin SU(2) symmetry of this half-filled dimer makes the CDW (scGW) and paired (scGWB) solutions degenerate | 9 | −9.22914030 |
 
 `rhfb.py` examples (same lattice; `RHF energy` is the guess reference RHFB is checked against):
 

@@ -85,13 +85,32 @@ scgw_hubbard.py (Ec = -sum_l par_l Tr[cS_l . cG_l]), restricted to the
 Nambu "first n rows of Sigma_c times first n columns of G" trace (the
 same restriction validated in the T=0 file).
 
-KNOWN LIMITATION: not yet cross-checked against a compiled finite-T
+KNOWN LIMITATION #1: not yet cross-checked against a compiled finite-T
 Fortran reference (unlike the T=0 file, which was validated bit-for-bit
 against QuAcK's scGWB_AO_itau_iw.f90). The formulas above were derived
 and cross-checked as described, and Tr[P]=nelec conservation + the
 beta->large-value limit (should approach the T=0 file's converged
 answer) are reasonable internal sanity checks to run before trusting
 production numbers from this file.
+
+KNOWN LIMITATION #2: the default sign_xob=-1 (P^(-), the physically-
+derived density-density polarizability) is RPA-unstable for a paired
+(nonzero Panom) reference -- confirmed directly: on this file's own
+U=-9 half-filled dimer test case (BCS-ansatz paired reference), the
+default now blows up within ~5 iterations (Ec swings positive into the
+double digits, IR-decay explodes) and crashes once brentq can no
+longer bracket mu. All of this file's OWN prior validation (matching
+the T=0 Fortran-translated file, matching scgw_hubbard.py at U=-2,
+etc.) was done with sign_xob=+1 (P^(+)), which is RPA-stable for a
+paired reference but is a different, non-physical choice (see the
+--sign-xob help text). Fortran's own nested inner/outer loop, WITH the
+chem_pot bisection actually enabled (chem_pot_scG=.true., disabled by
+default in every reference driver -- see git history), was observed to
+push through a similar initial instability to a converged answer for a
+similar (dimer, sign_XoB=-1) case; this file's single joint DIIS loop
+has not been given the same treatment and is not expected to survive
+sign_xob=-1 on a paired reference without it. Use sign_xob=+1, or a
+non-paired (CDW-type) reference, until this is addressed.
 
 Dependencies:  pip install pyscf sparse-ir
 """
@@ -123,9 +142,18 @@ def parse_args():
                         "ansatz seed is built from: 'hf' converges RHF "
                         "first, 'core' just diagonalizes the bare one-body "
                         "Hamiltonian.")
-    p.add_argument("--sign-xob", dest="sign_xob", type=float, default=1.0,
+    p.add_argument("--sign-xob", dest="sign_xob", type=float, default=-1.0,
                    help="sign multiplying the anomalous (hh/ee) bubble and "
-                        "self-energy blocks (default: +1.0).")
+                        "self-energy blocks (default: -1.0 -- the P^(-) "
+                        "convention, chi0(12)=-i[G_he(21)G_he(12) - "
+                        "G_hh(21)G_ee(12)], the physically-derived density-"
+                        "density polarizability from Wick's theorem. "
+                        "+1.0 (P^(+)) is a different, non-physical choice "
+                        "that happens to be RPA-stable for paired "
+                        "references and restores the CDW/pairing "
+                        "pseudospin degeneracy at the RPA level, at the "
+                        "cost of mixing the charge and spin channels -- see "
+                        "Mauricio's Hubbard-dimer notes, Sec. 13.")
     p.add_argument("--sigma", type=float, default=1.0,
                    help="pairing-channel coupling (Delta built from the "
                         "same bare interaction as J/K; default 1.0).")
