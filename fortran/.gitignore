@@ -1,0 +1,6 @@
+*.o
+*.mod
+*.x
+*_bin
+P_ao_form
+src_dump_tmp.f90
