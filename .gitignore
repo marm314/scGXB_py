@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+scan/*.tmp
+scan/*.tmp.npz
+scan/*_good.npz
+*.swp

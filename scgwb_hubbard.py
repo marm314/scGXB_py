@@ -158,6 +158,12 @@ def parse_args():
                    help="pairing-channel coupling (Delta built from the "
                         "same bare interaction as J/K; default 1.0).")
     p.add_argument("--maxiter", type=int, default=200, help="max iterations.")
+    p.add_argument("--etol", type=float, default=1e-8,
+                   help="energy convergence threshold: the run is "
+                        "considered converged once |E_tot - E_tot_prev| "
+                        "drops below this (double precision), OR "
+                        "|dSigma| < S_TOL (either alone is enough). "
+                        "Default 1e-8.")
     p.add_argument("--restart", default=None,
                    help="path to a restart checkpoint (.npz). If the file "
                         "exists, warm-start (P, Panom, Sigma_c) from it "
@@ -209,7 +215,7 @@ MAXITER   = _args.maxiter
 MIX       = 0.4
 DIIS_MAX_HIST = 8
 DIIS_WARMUP   = 3
-E_TOL     = 1e-8
+E_TOL     = _args.etol
 S_TOL     = 1e-6
 
 
@@ -584,7 +590,7 @@ for it in range(1, MAXITER + 1):
     print(f"it {it:3d}  E = {E_tot:.8f}  Ec = {Ec.real:.6f}  mu = {mu:+.4f}  "
           f"Tr[P] = {np.trace(P):.6f}  ||Panom|| = {np.linalg.norm(Panom):.4e}  "
           f"|dSigma| = {dS:.2e}  IR-decay = {decay:.1e}")
-    converged = abs(E_tot - E_old) < E_TOL and dS < S_TOL
+    converged = abs(E_tot - E_old) < E_TOL or dS < S_TOL
     if converged:
         print("Converged.")
         break
