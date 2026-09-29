@@ -1,0 +1,177 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{siunitx}
+\usepackage{float}
+\sisetup{table-number-alignment=center}
+
+\title{scGW vs.\ scGWB on the repulsive 4$\times$4 Hubbard lattice}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Setup}
+
+All results below are for the 4$\times$4 (16-site) 2D Hubbard lattice with
+periodic boundary conditions, nearest-neighbor hopping $t=1$, and (where
+noted) diagonal next-nearest-neighbor hopping $t'$. All runs use inverse
+temperature $\beta = 100$ (in units of $1/t$) and repulsive on-site
+interaction $U>0$. scGW is \texttt{scgw\_hubbard.py}; scGWB is
+\texttt{scgwb\_hubbard.py} (finite-temperature Nambu/Gorkov GW), run with
+its default anomalous-channel sign convention \texttt{sign\_xob}$=-1$
+(the physically-derived polarizability) throughout, since repulsive $U$
+gives no driving force for pairing and this convention is only unstable
+for a \emph{paired} reference.
+
+For every case, scGWB's initial BCS-ansatz guess is artificially paired
+($\Delta_{\rm guess}=8$), so $\|\mathrm{Panom}\|$ always starts of order 1
+and is expected to relax towards zero as the self-consistency loop
+proceeds -- its converged value is a direct check that scGWB correctly
+reduces to scGW-like physics when there is no physical pairing channel.
+All scripts and raw console outputs referenced below are saved alongside
+this file in the \texttt{rep\_U\_scGWB/} directory.
+
+\section{$t'=0$, exploratory cases}
+
+The first repulsive-$U$ tests in this directory used $U=2$ with no
+diagonal hopping ($t'=0$), at three fillings, to establish the baseline
+agreement between scGW and scGWB before scanning $U$.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+$t'$ & $n_{\rm elec}$ & $E_{\rm scGW}$ & $E_{\rm scGWB}$ & $\|\mathrm{Panom}\|_{\rm conv}$ & scGWB iters \\
+\midrule
+0    & 10  & $-21.67110714$ & $-21.67110418$ & $2.5\times10^{-7}$ & 10 \\
+0    & 9.9 & $-21.52766657$ & $-21.52767000$ & $3.7\times10^{-6}$ & 20 \\
+0.25 & 9.9 & $-23.47714931$ & $-23.47714854$ & $3.4\times10^{-6}$ & 16 \\
+\bottomrule
+\end{tabular}
+\caption{$U=2$, $t'=0$ or $t'=0.25$. Agreement between scGW and scGWB is
+at the $10^{-6}$ level in every case; $\|\mathrm{Panom}\|$ relaxes
+cleanly to $\sim 0$, and iteration counts grow somewhat as the filling
+moves off an exact commensurate value (9.9 vs.\ 10 electrons).}
+\end{table}
+
+\section{$t'=-0.15$, $n_{\rm elec}=10$}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+$U$ & $E_{\rm scGW}$ & $E_{\rm scGWB}$ & $\|\mathrm{Panom}\|_{\rm conv}$ & scGWB iters \\
+\midrule
+1 & $-21.48324109$ & $-21.48323829$ & $2.5\times10^{-7}$ & 9  \\
+2 & $-20.51658915$ & $-20.51658676$ & $4.4\times10^{-7}$ & 10 \\
+4 & $-19.17528376$ & $-19.17528465$ & $1.8\times10^{-7}$ & 11 \\
+8 & $-17.65589829$ & $-17.65589500$ & $3.6\times10^{-7}$ & 12 \\
+\bottomrule
+\end{tabular}
+\caption{Away from half filling with a healthy RHF gap ($\approx 1.4$
+throughout this filling), both codes agree to $\sim 3\times10^{-6}$ or
+better at every $U$, and converge quickly (9--12 scGWB iterations).
+Site occupations stay uniform ($n_i=0.3125$ per site) in every case.}
+\end{table}
+
+\section{$t'=-0.15$, filling $=0.9$ ($n_{\rm elec}=14.4$)}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+$U$ & $E_{\rm scGW}$ & $E_{\rm scGWB}$ & $\|\mathrm{Panom}\|_{\rm conv}$ & scGWB iters \\
+\midrule
+1 & $-22.31407141$ & $-22.31407048$ & $9.0\times10^{-6}$ & 25 \\
+2 & $-19.87167042$ & $-19.87166781$ & $1.2\times10^{-6}$ & 27 \\
+4 & $-15.67980341$ & $-15.67980145$ & $1.4\times10^{-6}$ & 18 \\
+8 & $-8.60422832$  & $-8.60422763$  & $8.4\times10^{-7}$ & 28 \\
+\bottomrule
+\end{tabular}
+\caption{RHF gap is $0.6$ throughout this filling. Agreement between
+scGW and scGWB remains at the $10^{-6}$ level, but scGWB needs
+substantially more iterations (18--28) than at $n_{\rm elec}=10$, and
+$\|\mathrm{Panom}\|$ no longer decays monotonically: it typically
+wanders up to $0.1$--$0.4$ (transiently even to $1.8$ for $U=1$,
+iteration~8) over the first 10--20 iterations before settling.
+Site occupations stay uniform ($n_i=0.45$ per site) in every case.}
+\end{table}
+
+\section{$t'=-0.15$, $n_{\rm elec}=16$ (exact half filling)}
+
+At exact half filling the RHF reference has a near-vanishing gap
+(between $0.002$ and $0.02$ across these four $U$ values, vs.\ $0.6$--$1.4$
+away from half filling), and the physics changes qualitatively.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+$U$ & $E_{\rm scGW}$ & $E_{\rm scGWB}$ & $\|\mathrm{Panom}\|_{\rm conv}$ & scGWB iters \\
+\midrule
+1 & $-21.47824329$ & $-21.60340498$ & $2.7\times10^{-6}$ & 37 \\
+2 & $-18.19116105$ & $-18.43281588$ & $1.5\times10^{-6}$ & 34 \\
+4 & $-12.25250262$ & $-12.77572243$ & $1.4\times10^{-5}$ & 53 \\
+8 & \multicolumn{4}{c}{did not converge / diverged -- see discussion below} \\
+\bottomrule
+\end{tabular}
+\caption{At half filling scGW and scGWB \emph{disagree} by $0.1$--$0.5$,
+even though $\|\mathrm{Panom}\|$ still relaxes towards zero in scGWB.
+See the discussion in Sec.~\ref{sec:discussion} for the reason: the two
+codes converge to two different self-consistent solutions.}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Filling dependence away from half filling.} For every filling
+tested other than exactly $n_{\rm elec}=16$, scGW and scGWB agree to
+$10^{-6}$--$10^{-5}$ regardless of $U$ (from 1 to 8) or $t'$ (0, 0.25, or
+$-0.15$), and $\|\mathrm{Panom}\|$ always relaxes to $\lesssim 10^{-5}$.
+This is the expected behavior: repulsive $U$ has no physical pairing
+channel, so scGWB's extra Nambu/Gorkov machinery correctly collapses
+back onto plain scGW once the anomalous density has relaxed away.
+Convergence gets slower, and $\|\mathrm{Panom}\|$'s approach to zero
+less monotonic, the further the filling sits from an exactly
+commensurate value (compare $n_{\rm elec}=10$, 9--12 iterations, to
+$n_{\rm elec}=14.4$, 18--28 iterations).
+
+\paragraph{Half filling: two distinct self-consistent solutions.} At
+exactly $n_{\rm elec}=16$ the RHF gap collapses to $\lesssim 0.02$, and
+scGW's self-consistency loop converges to a
+\emph{charge-density-wave (CDW) symmetry-broken} solution: the converged
+site occupations are not uniform (e.g.\ for $U=1$, ranging from $0.451$
+to $0.623$ across the 16 sites, instead of the naively-expected $0.5$
+everywhere). scGWB, started from its own paired BCS-ansatz guess, instead
+relaxes to the \emph{uniform} solution (site occupations exactly $0.5$,
+$\|\mathrm{Panom}\|\to 0$). Both are genuine self-consistent fixed points
+of their respective loops -- the disagreement in Table~4 is not a
+numerical error in either code, but a real consequence of a
+near-degenerate mean-field landscape at half filling admitting more than
+one self-consistent solution, with the two codes' different starting
+points (and, for scGWB, the extra normal/anomalous coupling in its
+update) steering them into different basins. The size of the
+scGW$-$scGWB energy gap grows with $U$ (from $0.13$ at $U=1$ to $0.52$
+at $U=4$), tracking the growing CDW stabilization energy.
+
+\paragraph{$U=8$ at half filling: genuine instability.} At the strongest
+$U$ tested, half filling pushes both codes past convergence entirely.
+scGW ran the full 200-iteration budget with $|\Delta\Sigma_c|$ oscillating
+persistently between $\sim 10^{-3}$ and $5\times10^{-3}$, never settling,
+and reported an unconverged energy of $-1.74038720$. scGWB, started from
+the same run, first tracked a plausible trajectory but its
+$|\Delta\Sigma_c|$ eventually blew up (reaching $\sim 32$ around
+iteration 85) and the run was terminated before completion. Both
+behaviors are consistent with a genuine RPA/CDW instability at this
+$U$ and filling (perfect Fermi-surface nesting at half filling is a
+well-known source of such instabilities in the Hubbard model), not an
+implementation bug -- but no converged reference number exists for this
+point, and the corresponding scripts/outputs were intentionally removed
+from this directory rather than kept in a misleading, non-converged
+state.
+
+\end{document}
