@@ -18,10 +18,18 @@ Only a U point that actually converges (cold or via the retry) is
 appended to scGW.txt, and becomes the new "last good" checkpoint that
 the NEXT point's potential retry would warm-start from.
 
+ETOL below sets the default energy convergence threshold passed to
+every scgw_hubbard.py subprocess call via its --etol flag: a point
+counts as "Converged." once |E_tot - E_tot_prev| drops below ETOL
+(double precision) OR |dSigma| < S_TOL (either alone is enough).
+Override it at the command line instead of editing this file, e.g.
+`python3 scan_scgw.py --etol 1e-6`.
+
 Nothing here is run automatically -- this file only prepares the scan;
 run it explicitly with `python3 scan_scgw.py` when ready.
 """
 
+import argparse
 import os
 import shutil
 import subprocess
@@ -48,6 +56,27 @@ BETA = 100.0
 # ---- scan range (attractive U, from nearly zero down to strongly
 # ---- attractive) --------------------------------------------------------
 U_START, U_END, U_STEP = -0.1, -5.0, -0.1
+
+ETOL = None      # default energy convergence threshold, overridable with
+                 # --etol at the command line (see module docstring).
+                 # None -> scgw_hubbard.py's own default (1e-8).
+
+
+def parse_args():
+    p = argparse.ArgumentParser(
+        description="Scan U over the 4x4 Hubbard lattice with scgw_hubbard.py.")
+    p.add_argument("--etol", type=float, default=ETOL,
+                   help="energy convergence threshold passed to every "
+                        "scgw_hubbard.py subprocess call via its own "
+                        "--etol flag (double precision; see that script's "
+                        "--etol help). Default: this file's ETOL constant "
+                        f"({ETOL}), which itself falls back to "
+                        "scgw_hubbard.py's own default (1e-8) when None.")
+    return p.parse_args()
+
+
+_args = parse_args()
+ETOL = _args.etol
 
 
 def init_for(U):
@@ -76,6 +105,8 @@ def run_scgw(fcidump, restart_ckpt, U):
     cmd = [sys.executable, SCRIPT, fcidump,
            "--nelec", str(NELEC), "--beta", str(BETA), "--init", init_for(U),
            "--restart", restart_ckpt]
+    if ETOL is not None:
+        cmd += ["--etol", str(ETOL)]
     result = subprocess.run(cmd, capture_output=True, text=True)
     stdout = result.stdout
     converged = "Converged." in stdout

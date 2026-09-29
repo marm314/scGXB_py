@@ -89,6 +89,12 @@ def parse_args():
                         "of --init, so all three should converge to the "
                         "same final scGW answer PROVIDED the guess landed "
                         "in the right basin to begin with.")
+    p.add_argument("--etol", type=float, default=1e-8,
+                   help="energy convergence threshold: the run is "
+                        "considered converged once |E_tot - E_tot_prev| "
+                        "drops below this (double precision), OR "
+                        "|dSigma| < S_TOL (either alone is enough). "
+                        "Default 1e-8.")
     p.add_argument("--restart", default=None,
                    help="path to a restart checkpoint (.npz). If the file "
                         "exists, warm-start (dF, Sigma_c) from it instead "
@@ -163,7 +169,7 @@ DIIS_WARMUP   = 3          # plain-mixed iterations before DIIS engages --
                            # DIIS_TRUST (reject a DIIS step that overshoots
                            # the plain-mixing step) would be a natural fix
                            # to try.
-E_TOL     = 1e-8
+E_TOL     = _args.etol
 S_TOL     = 1e-6           # keep S_TOL >~ 10*IR_EPS: the Sigma residual
                            # bottoms out at the IR/sparse-sampling accuracy
 
@@ -514,7 +520,7 @@ for it in range(1, MAXITER+1):
     decay = np.max(np.abs(cF[-1]))/max(np.max(np.abs(cF[0])), 1e-300)
     print(f"it {it:2d}  E = {E_tot:.8f}  Ec = {Ec:.6f}  mu = {mu:.4f}  "
           f"Tr dgam = {np.trace(dgam):+.2e}  |dSigma| = {dS:.2e}  IR-decay = {decay:.1e}")
-    converged = abs(E_tot - E_old) < E_TOL and dS < S_TOL
+    converged = abs(E_tot - E_old) < E_TOL or dS < S_TOL
     if converged:
         print("Converged.")
         break

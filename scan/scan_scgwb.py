@@ -21,15 +21,19 @@ about where (if anywhere) the physical convention holds up over this
 range -- change it to 1.0 before running if you specifically want the
 stable-convention scan instead.
 
-ETOL below (see its own comment) lets you set the energy convergence
-threshold passed to every scgwb_hubbard.py subprocess call via its
---etol flag: a point counts as "Converged." once |E_tot - E_tot_prev|
-drops below ETOL (double precision) AND |dSigma| < S_TOL.
+ETOL below sets the default energy convergence threshold passed to
+every scgwb_hubbard.py subprocess call via its --etol flag: a point
+counts as "Converged." once |E_tot - E_tot_prev| drops below ETOL
+(double precision) OR |dSigma| < S_TOL (either alone is enough --
+scgwb_hubbard.py's convergence test is an "or", not an "and"). Override
+it at the command line instead of editing this file, e.g.
+`python3 scan_scgwb.py --etol 1e-6`.
 
 Nothing here is run automatically -- this file only prepares the scan;
 run it explicitly with `python3 scan_scgwb.py` when ready.
 """
 
+import argparse
 import os
 import shutil
 import subprocess
@@ -54,16 +58,30 @@ T = 1.0
 BETA = 100.0
 SIGN_XOB = None  # None -> scgwb_hubbard.py's own default (-1); set to 1.0
                  # for the RPA-stable-on-a-paired-reference convention.
-ETOL = None      # None -> scgwb_hubbard.py's own default (1e-8) energy
-                 # convergence threshold: a point is "Converged." once
-                 # |E_tot - E_tot_prev| drops below this (double
-                 # precision) AND |dSigma| < S_TOL. Set e.g. to 1e-6 to
-                 # loosen it (accept convergence sooner) or 1e-10 to
-                 # tighten it.
+ETOL = None      # default energy convergence threshold, overridable with
+                 # --etol at the command line (see module docstring).
+                 # None -> scgwb_hubbard.py's own default (1e-8).
 
 # ---- scan range (attractive U, from nearly zero down to strongly
 # ---- attractive) --------------------------------------------------------
 U_START, U_END, U_STEP = -0.1, -5.0, -0.1
+
+
+def parse_args():
+    p = argparse.ArgumentParser(
+        description="Scan U over the 4x4 Hubbard lattice with scgwb_hubbard.py.")
+    p.add_argument("--etol", type=float, default=ETOL,
+                   help="energy convergence threshold passed to every "
+                        "scgwb_hubbard.py subprocess call via its own "
+                        "--etol flag (double precision; see that script's "
+                        "--etol help). Default: this file's ETOL constant "
+                        f"({ETOL}), which itself falls back to "
+                        "scgwb_hubbard.py's own default (1e-8) when None.")
+    return p.parse_args()
+
+
+_args = parse_args()
+ETOL = _args.etol
 
 
 def u_values(u_start, u_end, u_step):
