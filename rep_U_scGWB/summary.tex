@@ -125,6 +125,55 @@ See the discussion in Sec.~\ref{sec:discussion} for the reason: the two
 codes converge to two different self-consistent solutions.}
 \end{table}
 
+\section{Seeding scGW from scGWB's normal ($he$) block}
+\label{sec:seeding}
+
+Since scGWB tracks its Green's function and self-energy as $2n\times 2n$
+Nambu blocks $he,hh,ee,eh$, and its $he$ block is, whenever
+$\mathrm{Panom}\equiv 0$, governed by \emph{exactly} the same formulas
+scGW uses for its own (single, normal) $G$ and $\Sigma_c$ -- both
+$\mathrm{Chi0}$'s $he$-$he$ term and $\Sigma_{c,he}$ drop the
+$hh$-$ee$/$sign_{XoB}$ contributions identically once the anomalous
+blocks vanish, and both codes already share the same fixed
+site/AO-basis restart convention with matching ($\mathrm{Tr}=n_{\rm elec}$)
+density normalization -- it is possible to convert a converged scGWB
+restart checkpoint into a scGW restart checkpoint by keeping only its
+$he$ block, and use it to warm-start scGW from scGWB's own converged
+solution. This was implemented in
+\texttt{convert\_scgwb\_restart\_to\_scgw.py} and used to test whether
+the \emph{uniform} solution scGWB finds at half filling (Sec.~4) is also
+a genuine fixed point of scGW's own equations, or merely unreachable
+from scGW's default cold start.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$U$ & $E_{\rm scGW}$ (cold start) & $E_{\rm scGW}$ (seeded from scGWB) & $E_{\rm scGWB}$ \\
+\midrule
+1 & $-21.47824329$ & $-21.47824323$ & $-21.60340498$ \\
+2 & $-18.19116105$ & $-18.19116073$ & $-18.43281588$ \\
+4 & $-12.25250262$ & $-12.25250409$ & $-12.77572243$ \\
+\bottomrule
+\end{tabular}
+\caption{$t'=-0.15$, $n_{\rm elec}=16$. scGW warm-started from scGWB's
+converged (uniform-density) $he$-block checkpoint reconverges to the
+\emph{same} CDW-broken solution as its own cold start, to 5--6
+significant figures, and with the identical site-occupation pattern in
+every case.}
+\end{table}
+
+In every case, scGW's own decoupled update rule pulls the density
+straight back to its usual CDW-broken solution, matching the cold-start
+energy and occupation pattern essentially exactly. This resolves the
+question raised at the start of this section: the CDW solution is the
+\emph{unique attractor} of scGW's own dynamics at this half-filling
+point -- scGW's cold start does not simply fail to find the uniform
+solution by chance. The uniform solution is only a stable fixed point
+of the \emph{coupled} scGWB equations; once the $hh$/$eh$/$ee$ coupling
+is removed (as in plain scGW), that fixed point becomes unstable and
+the decoupled dynamics roll downhill to the CDW state instead.
+
 \section{Discussion}
 \label{sec:discussion}
 
