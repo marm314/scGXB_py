@@ -15,7 +15,9 @@ Hubbard model on a lattice.
 | `scgw_hubbard.py` | scGW for a lattice Hamiltonian read from an FCIDUMP-like file. Same physics engine as `scgw_dg_v1.py`, but the molecule/AO integrals are replaced by a "custom Hamiltonian" RHF and an exact RI factorization built directly from the lattice integrals. |
 | `rhfb.py` | Restricted Hartree-Fock-Bogoliubov (RHFB) for a lattice Hamiltonian read from an FCIDUMP-like file — pairing/BCS-type mean field, for regimes (e.g. attractive `U`) where scGW's particle-hole RPA is not the right method. Shares its FCIDUMP reader, RHF/core guess, signed-RI factorization and DIIS mixing with `scgw_hubbard.py`. |
 | `scgwb_hubbard.py` | Finite-temperature scGW in the Nambu/Gorkov (Bogoliubov) formalism — same IR/sparse-sampling machinery as `scgw_hubbard.py`, generalized to the `2n x 2n` Nambu space so it can represent pairing (`Panom`), starting from a BCS-ansatz guess. `--sign-xob` controls the sign of the anomalous polarizability/self-energy terms; the default (`-1`, the physically-derived `chi0`) is RPA-unstable for a paired reference, so `+1` is needed for e.g. the attractive Hubbard dimer (see `examples/run_scgwb_hubbard_dimer_attractive_U9.py` and the module docstring). `scgwb_hubbard_fortran_grids.py` is a separate, T=0 real-frequency-contour version translated bit-for-bit from a validated Fortran reference. |
+| `scgf2_hubbard.py` | Finite-temperature, fully self-consistent GF2 (second-order Green's function perturbation theory) for a lattice Hamiltonian — `scgw_hubbard.py` with the RPA/GW screening step replaced by the bare-ERI GF2 self-energy diagram, ported from QuAcK's Fortran `scGF2_AO_itau_iw.f90`/`Sigma_c_GF2B_he_prime`. No bosonic propagator at all (unlike scGW's `Wc`) — only the fermionic IR basis is needed. |
 | `examples/` | Ready-to-run 4x4 Hubbard lattice examples (repulsive and attractive `U`), including saved output. |
+| `scan/` | `U`-scan driver scripts for `scgw_hubbard.py`/`scgwb_hubbard.py`/`scgf2_hubbard.py` (cold-start each point, retry from the last converged point on failure, stop the scan otherwise) — see "Scans" below. |
 
 ## Dependencies
 
@@ -291,6 +293,82 @@ new run's `beta`/`wmax` produce. Regardless of whether it existed, `FILE`
 is overwritten at the end of the run with the current state, so a chain
 of runs at nearby parameter values can each feed the next.
 
+## 6. Lattice scGF2 (`scgf2_hubbard.py`)
+
+Fully self-consistent, finite-temperature GF2 (second-order Green's
+function perturbation theory): `scgw_hubbard.py` with *only* the
+correlated self-energy construction replaced. GF2 has no screened
+interaction at all — it uses the bare two-electron integrals directly,
+following the "he" (normal, particle-hole) diagram in QuAcK's Fortran
+`scGF2_AO_itau_iw.f90` and `Sigma_c_GF2B_he_prime`
+(`Sigmac_AO_GF2B_itau.f90`):
+
+```
+Sigma_c(tau) = Sigma_c_GF2B_he_prime(G(tau), G(tau), G(beta-tau))
+Sigma_c_GF2B_he_prime(G1,G2,G3)[a,b]
+    = sum_{c,d,e,f,g,h} G1[c,d] G2[f,g] G3[h,e]
+      * eri[a,e,c,f] * (2*eri[d,g,b,h] - eri[d,g,h,b])
+```
+
+Naive evaluation of this 8-index sum is `O(M^8)`; `sigma_c_he_prime()`
+builds it through three rank-4 intermediates (`Ainter`/`Binter`/`Cinter`,
+exactly as the Fortran subroutine does — one contraction at a time),
+keeping every step at `O(M^5)`. Since GF2 has no bosonic propagator,
+only the fermionic IR basis is built at all (unlike `scgw_hubbard.py`,
+which also needs the bosonic basis for `Chi0`/`Wc`). All contractions
+use `np.einsum(..., optimize=True)`, which dispatches to BLAS —
+already multi-threaded (OpenBLAS/MKL via `OMP_NUM_THREADS`), so there's
+no explicit loop left to hand-parallelize.
+
+Same CLI, `--restart` checkpoint format, and `--etol`/DIIS machinery as
+`scgw_hubbard.py` (see section 3 above) — only the self-energy differs.
+
+```bash
+python3 scgf2_hubbard.py [FCIDUMP_FILE] [--nelec N] [--beta BETA] [--init hf|core|cdw] [--etol TOL] [--restart FILE]
+```
+
+**Validation**: the Galitskii-Migdal energy at iteration 1 (cold start,
+`G=G_HF` exactly) must equal `2*E_corr,MP2` for the same system — a
+general identity for any correlated self-energy evaluated at the HF
+reference. Checked directly against PySCF's own MP2 on a test dimer:
+this caught a sign error during development (right magnitude, flipped
+sign), traced to a spurious minus sign from naively substituting the
+fermionic antiperiodicity `G(-tau)=-G(beta-tau)` into QuAcK's own
+`G(i*tau)` storage convention (which carries an implicit factor of `i`
+not present in this file's real-valued `G(tau)`). With the fix, the
+method converges cleanly everywhere tested, including previously
+wildly-oscillating strong-coupling cases (e.g. the attractive `U=-9`
+dimer).
+
+## Scans
+
+`scan/scan_scgw.py`, `scan/scan_scgwb.py`, and `scan/scan_scgf2.py` each
+scan `U` over the same 4x4 (16-site) lattice at `nelec=10`, `beta=100`,
+`t'=0` for their respective method, writing `(U, E)` to
+`scan/scGW.txt`/`scGWB.txt`/`scGF2.txt`. Default range: `U` from `-0.1`
+to `-5.0` in steps of `-0.1` (edit `U_START`/`U_END`/`U_STEP` at the top
+of the file to change it).
+
+Convergence policy at each `U` point (independent per script):
+1. Cold-start (no warm-start data at all).
+2. If that fails to converge, retry once, warm-started (`--restart`)
+   from the checkpoint of the last `U` point that *did* converge.
+3. If the retry also fails, stop the scan there — the output file keeps
+   every point up to (but not including) this one.
+
+`--etol` (all three scripts) overrides the energy-convergence threshold
+passed through to the underlying script's own `--etol` flag, e.g.
+`python3 scan_scgw.py --etol 1e-6`.
+
+`scan/plot.gnu` overlays `scGW.txt`/`scGWB.txt`/`scGF2.txt` (Python)
+against the Fortran QuAcK references in `quack/attractive_hubbard/`.
+
+```bash
+cd scan
+python3 scan_scgw.py     # or scan_scgwb.py / scan_scgf2.py
+gnuplot plot.gnu
+```
+
 ## Examples
 
 `examples/` contains ready-to-run scripts for the same 4x4 (16-site) PBC
@@ -332,8 +410,12 @@ python3 run_scgw_hubbard_4x4.py         # runs scGW, saves *_output.txt
 
 ## Conventions
 
-Both scripts share the same physics conventions (imaginary-time Green's
-function sign, IR/sparse-sampling setup, Dyson equation solved for
-`dG = G - G_HF`, Galitskii-Migdal total energy) — see the module
+`scgw_dg_v1.py`, `scgw_hubbard.py`, `scgwb_hubbard.py`, and
+`scgf2_hubbard.py` all share the same physics conventions (imaginary-time
+Green's function sign, IR/sparse-sampling setup, Dyson equation solved
+for `dG = G - G_HF`, Galitskii-Migdal total energy) — see the module
 docstring at the top of `scgw_dg_v1.py` for the full set of formulas, and
-`scgw_hubbard.py`'s docstring for how the lattice case maps onto it.
+`scgw_hubbard.py`'s docstring for how the lattice case maps onto it. Only
+the correlated self-energy construction differs between `scgw_hubbard.py`
+(RPA/GW), `scgwb_hubbard.py` (Nambu/Gorkov RPA/GW), and
+`scgf2_hubbard.py` (bare-ERI GF2).
