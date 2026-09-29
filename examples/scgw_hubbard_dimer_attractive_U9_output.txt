@@ -10,7 +10,6 @@ it  6  E = -9.22925235  Ec = -0.017469  mu = -4.4999  Tr dgam = -1.19e-16  |dSig
 it  7  E = -9.22913349  Ec = -0.017573  mu = -4.4999  Tr dgam = +9.56e-17  |dSigma| = 5.23e-05  IR-decay = 4.5e-07
 it  8  E = -9.22913880  Ec = -0.017569  mu = -4.4998  Tr dgam = +9.50e-17  |dSigma| = 1.14e-06  IR-decay = 4.5e-07
 it  9  E = -9.22913892  Ec = -0.017569  mu = -4.4998  Tr dgam = +1.30e-16  |dSigma| = 3.75e-07  IR-decay = 4.5e-07
-it 10  E = -9.22913892  Ec = -0.017569  mu = -4.4998  Tr dgam = -1.29e-16  |dSigma| = 3.38e-07  IR-decay = 4.5e-07
 Converged.
 
 scGW total energy : -9.22913892

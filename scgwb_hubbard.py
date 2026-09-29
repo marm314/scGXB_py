@@ -602,6 +602,9 @@ print(f"\nscGWB total energy : {E_tot:.8f}")
 print(f"{ref_label} total energy  : {ref_E:.8f}")
 print(f"GM correlation     : {Ec.real:.8f}")
 print(f"Tr[P] (should be nelec={nelec}): {np.trace(P):.6f}")
+n_occ = np.linalg.eigvalsh(P)[::-1]
+print("nat-orb occupations, normal channel (top 8):",
+      np.array2string(n_occ[:8], precision=4))
 
 if _args.restart:
     np.savez(_args.restart, P=P, Panom=Panom,
