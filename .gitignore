@@ -4,3 +4,4 @@ scan/*.tmp
 scan/*.tmp.npz
 scan/*_good.npz
 *.swp
+scan_2x8_gf2b/
