@@ -286,3 +286,68 @@ def correlation_density(lam, no, nso):
     rho[:no, :no] = 0.5 * (G['foo'] + G['foo'].T)
     rho[no:, no:] = 0.5 * (G['fvv'] + G['fvv'].T)
     return rho
+
+
+# --------------------------------------------------------------------------
+# 2-RDM (and consistent 1-RDM) from the Lagrangian
+# --------------------------------------------------------------------------
+# L is linear in (h, A) at fixed (t, lambda), and L = Ecorr at convergence, so
+#     Etot = sum_pq h_pq rho_pq + 1/4 sum_pqrs A_pqrs Gamma_pqrs ,
+#     rho   = rho_ref + rho_corr ,  Gamma = Gamma_ref + Gamma_corr ,
+# with  H = sum h_pq p+q + 1/4 sum A_pqrs p+q+sr ,  Gamma_pqrs = <p+q+sr>.
+# f = h + sum_i A[p,i,q,i] makes dL/dA contain the rho_ref x rho_corr cross
+# terms automatically.
+
+_SLICES = dict(oooo='oooo', ooov='ooov', oovo='oovo', oovv='oovv',
+               vovv='vovv', ovvv='ovvv', ovvo='ovvo', ovov='ovov',
+               ovoo='ovoo', vvvo='vvvo', vvvv='vvvv')
+
+
+def _sym8(G):
+    """Project on the symmetries of A: antisym in (pq), (rs), and A_pqrs=A_rspq."""
+    X = G - G.transpose(1, 0, 2, 3) - G.transpose(0, 1, 3, 2) \
+        + G.transpose(1, 0, 3, 2)
+    return (X + X.transpose(2, 3, 0, 1)) / 8.0
+
+
+def rdm2_mo(t1, t2, lam, f, A, no):
+    """Correlation parts (rho_corr, Gamma_corr) in the MO (QP) basis.
+    rho_corr is symmetrised.  Gamma_corr has the symmetries of A."""
+    nso = f.shape[0]
+    o, v = slice(0, no), slice(no, None)
+    sl = {'o': o, 'v': v}
+    B0 = blocks(A, no)
+    Bn = {k: Node(B0[k].copy()) for k in B0}
+    leaves = dict(t1=Node(t1), t2=Node(t2), fov=Node(f[o, v].copy()),
+                  foo=Node(f[o, o].copy()), fvv=Node(f[v, v].copy()))
+    L = lagrangian(leaves['t1'], leaves['t2'], lam['l1'], lam['l2'],
+                   leaves['fov'], leaves['foo'], leaves['fvv'], Bn)
+    backward(L)
+    zero = lambda n: np.zeros_like(n.v) if n.g is None else n.g
+    G = np.zeros((nso,) * 4)
+    for k, tag in _SLICES.items():
+        G[tuple(sl[c] for c in tag)] += zero(Bn[k])
+    Gf = dict(fov=zero(leaves['fov']), foo=zero(leaves['foo']),
+              fvv=zero(leaves['fvv']))
+    for i in range(no):                       # f_pq = h_pq + sum_i A[p,i,q,i]
+        G[o, i, v, i] += Gf['fov']
+        G[o, i, o, i] += Gf['foo']
+        G[v, i, v, i] += Gf['fvv']
+    gam = 4.0 * _sym8(G)
+    rho = np.zeros((nso, nso))
+    rho[:no, no:] = 0.5 * Gf['fov']
+    rho[no:, :no] = 0.5 * Gf['fov'].T
+    rho[:no, :no] = 0.5 * (Gf['foo'] + Gf['foo'].T)
+    rho[no:, no:] = 0.5 * (Gf['fvv'] + Gf['fvv'].T)
+    return rho, gam, float(_v(L))
+
+
+def rdm_ref(no, nso):
+    rho = np.zeros((nso, nso))
+    rho[:no, :no] = np.eye(no)
+    g = np.einsum('pr,qs->pqrs', rho, rho)
+    return rho, g - g.transpose(0, 1, 3, 2)
+
+
+def energy_from_rdms(h, A, rho, gam):
+    return np.sum(h * rho) + 0.25 * np.sum(A * gam)

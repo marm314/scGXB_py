@@ -57,3 +57,48 @@ if __name__ == '__main__':
     test_numerators()
     test_response()
     print("lambda tests passed")
+
+
+def sym_A(nso, rng, scale=0.05):
+    """random A with the symmetries of an antisymmetrised real ERI."""
+    G = rng.normal(size=(nso,) * 4) * scale
+    X = G - G.transpose(1, 0, 2, 3) - G.transpose(0, 1, 3, 2) + G.transpose(1, 0, 3, 2)
+    return X + X.transpose(2, 3, 0, 1)
+
+
+def test_rdm2():
+    for nso, no in ((8, 3), (8, 4)):
+        rng, h, A, f = setup(nso, no, 11 + no)
+        res = bc.ccsd(f, A, no, tol=1e-13)
+        lam = bl.solve_lambda(res['t1'], res['t2'], f, A, no, tol=1e-11)
+        rc, gc, L = bl.rdm2_mo(res['t1'], res['t2'], lam, f, A, no)
+        r0, g0 = bl.rdm_ref(no, nso)
+        rho, gam = r0 + rc, g0 + gc
+        # energy identity: Etot = E_ref + Ecorr
+        Eref = np.trace(h[:no, :no]) + 0.5 * np.einsum('ijij->', A[:no, :no, :no, :no])
+        E1 = bl.energy_from_rdms(h, A, rho, gam)
+        print(f"nso={nso} no={no}: E(RDMs)={E1:.10f}  E_ref+Ecorr={Eref+res['e_corr']:.10f}  "
+              f"diff={abs(E1-Eref-res['e_corr']):.1e}")
+        assert abs(E1 - Eref - res['e_corr']) < 1e-8
+        # symmetries of Gamma
+        assert abs(gam + gam.transpose(1, 0, 2, 3)).max() < 1e-12
+        assert abs(gam - gam.transpose(2, 3, 0, 1)).max() < 1e-12
+        # FD of Etot wrt a symmetric change of A  and of h
+        dA = sym_A(nso, rng)
+        hh = 1e-5
+        def Etot(h_, A_):
+            f_ = h_ + np.einsum('piqi->pq', A_[:, :no, :, :no])
+            E_ref = np.trace(h_[:no, :no]) + 0.5 * np.einsum('ijij->', A_[:no, :no, :no, :no])
+            return E_ref + bc.ccsd(f_, A_, no, tol=1e-13)['e_corr']
+        fdA = (Etot(h, A + hh * dA) - Etot(h, A - hh * dA)) / (2 * hh)
+        anA = 0.25 * np.sum(dA * gam)
+        X = rng.normal(size=(nso, nso)); X = 0.5 * (X + X.T)
+        fdh = (Etot(h + hh * X, A) - Etot(h - hh * X, A)) / (2 * hh)
+        anh = np.sum(X * rho)
+        print(f"   dE/dA: Gamma={anA:.9f} FD={fdA:.9f} | dE/dh: rho={anh:.9f} FD={fdh:.9f}")
+        assert abs(anA - fdA) < 1e-7 and abs(anh - fdh) < 1e-7
+
+
+if __name__ == '__main__':
+    test_rdm2()
+    print("rdm2 tests passed")

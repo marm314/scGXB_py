@@ -550,6 +550,35 @@ class BCCSD:
         n = no
         return D, np.linalg.norm(D[:n, n:]), n + np.sum(self.Z * D)
 
+    def rdms(self, dmu, tol=1e-9):
+        """1- and 2-RDM (Lambda) at Delta_mu, in the QP/MO basis and in the
+        site (ph-picture) basis, plus diagnostics.
+        Gamma_pqrs = <p+ q+ s r>, rho_pq = <p+ q>, H = h p+q + 1/4 A p+q+sr."""
+        import bccsd_lambda as bl
+        no = self.no
+        nso = 2 * no
+        res, lam = self.lambda_state(dmu, tol)
+        f = self.base_fock(dmu)
+        rc, gc, L = bl.rdm2_mo(res['t1'], res['t2'], lam, f, self.A_mo, no)
+        r0, g0 = bl.rdm_ref(no, nso)
+        rho_mo, gam_mo = r0 + rc, g0 + gc
+        C = self.hfb['C']
+        rho = C @ rho_mo @ C.T
+        gam = np.einsum('abcd,pa,qb,rc,sd->pqrs', gam_mo, C, C, C, C, optimize=True)
+        A, h1, Z = self.hfb['A'], self.hfb['h1'], self.Z
+        n = no
+        Nop = n + np.sum(Z * rho)
+        # <N^2> - <N>^2 with N = n + sum_p Z_pp n_p
+        zz = np.diag(Z)
+        nn = np.einsum('pqpq,p,q->', gam, zz, zz) + np.sum(zz * zz * np.diag(rho))
+        varN = nn - np.sum(zz * np.diag(rho)) ** 2
+        out = dict(rho_mo=rho_mo, gamma_mo=gam_mo, rho=rho, gamma=gam,
+                   N=Nop, varN=varN,
+                   E_H=np.sum(h1 * rho) + 0.25 * np.sum(A * gam) + self.hfb['const'],
+                   kappa=np.linalg.norm(rho[:n, n:]),
+                   trace2=np.einsum('pqpq->', gam), e_corr=res['e_corr'], L=L)
+        return out
+
     def fit_dmu(self, target, tol=1e-7, maxit=30, h=2e-4, max_step=0.02,
                 use_lambda=True):
         """Secant on Delta_mu so that <N>_CC = target (step clamped: far from
@@ -590,6 +619,7 @@ def run(Lx, Ly, nelec, U, t=1.0, delta0=0.5, fix_number=True, verbose=1,
     _, lam = bc.lambda_state(dmu)
     Dcc, kap_cc, N_cc = bc.density(lam)
     out.update(kappa_cc=kap_cc, N_cc=N_cc)
+    out['bc'] = bc
     out.update(dmu=dmu, nerr=gerr, E_hfb=hfb['E'], e_corr=res['e_corr'],
                E_bccsd=hfb['E'] + res['e_corr'], cc_converged=res['converged'],
                t1=res['t1'], t2=res['t2'])
@@ -606,6 +636,7 @@ def main():
     p.add_argument('--no-fix-number', action='store_true')
     p.add_argument('--quack-hfb-bin', default=None, help='QuAcK hfb_bin restart file (single U)')
     p.add_argument('--convention', choices=['number', 'jt'], default='number')
+    p.add_argument('--save-rdms', default=None, help='write 1-/2-RDMs (site basis) to this .npz (single U)')
     a = p.parse_args()
     print(f"{'U':>6} {'E_HFB':>16} {'|k_HFB|':>9} {'E_BCCSD':>16} "
           f"{'Dmu':>10} {'<N>err':>8} {'|k_CC|':>8} conv")
@@ -613,6 +644,12 @@ def main():
         r = run(a.Lx, a.Ly, a.nelec, U, delta0=a.delta0,
                 fix_number=not a.no_fix_number,
                 quack_hfb_bin=a.quack_hfb_bin, convention=a.convention)
+        if a.save_rdms:
+            R = r['bc'].rdms(r['dmu'])
+            np.savez(a.save_rdms, rho=R['rho'], gamma=R['gamma'], rho_mo=R['rho_mo'],
+                     C=r['hfb']['C'], U=U, dmu=r['dmu'], E_H=R['E_H'])
+            print(f"   RDMs: N={R['N']:.8f} var(N)={R['varN']:.5f} |kappa|={R['kappa']:.5f} "
+                  f"<H>(RDMs)={R['E_H']:.8f}  trGamma={R['trace2']:.5f} -> {a.save_rdms}")
         print(f"{U:6.2f} {r['E_hfb']:16.10f} {r['hfb']['kappa']:9.5f} "
               f"{r['E_bccsd']:16.10f} {r['dmu']:10.6f} {r['nerr']:8.1e} "
               f"{r['kappa_cc']:8.5f} {r['hfb']['converged']}/{r['cc_converged']}")
