@@ -45,6 +45,7 @@ Dependencies:  pip install pyscf sparse-ir
 """
 
 import argparse
+import multiprocessing as mp
 import os
 import re
 import numpy as np
@@ -382,6 +383,16 @@ def gen_to_restricted(Sg):
     return Sr
 
 
+def _sigma_worker(args):
+    """Second-order Gorkov self-energy at one imaginary-time point (restricted blocks)."""
+    Gt, Gtr = args
+    return gen_to_restricted(sigma_gorkov_gf2(restricted_to_gen(Gt), restricted_to_gen(Gtr)))
+
+
+NPROC = int(os.environ.get("SCGF2B_NPROC", os.cpu_count() or 1))
+_POOL = mp.get_context("fork").Pool(NPROC) if NPROC > 1 else None
+
+
 # ================= 3. IR bases and sparse sampling grids ===================
 wmax = WMAX_FACT * (w_ref.max() - w_ref.min())
 bset = sparse_ir.FiniteTempBasisSet(BETA, wmax, eps=IR_EPS)
@@ -519,10 +530,11 @@ for it in range(1, MAXITER + 1):
     # ---- Sigma_c(tau_F): second-order Gorkov self-energy -----------------
     # Sigma_c(tau) = S[G(tau), G(tau), G(-tau)], with G(-tau) = +G(beta-tau)
     # (real-G(tau) convention, see module docstring).
-    Sc_t = np.empty((len(tauF), nn, nn), complex)
-    for k in range(len(tauF)):
-        Sg = sigma_gorkov_gf2(restricted_to_gen(GtF[k]), restricted_to_gen(GtFr[k]))
-        Sc_t[k] = gen_to_restricted(Sg)
+    jobs = [(GtF[k], GtFr[k]) for k in range(len(tauF))]
+    if _POOL is not None:
+        Sc_t = np.array(_POOL.map(_sigma_worker, jobs, chunksize=1))
+    else:
+        Sc_t = np.array([_sigma_worker(j) for j in jobs])
     imag_max = np.max(np.abs(Sc_t.imag))
     Sc_t = Sc_t.real
     cS = stF.fit(Sc_t, axis=0)
