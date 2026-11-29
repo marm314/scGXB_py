@@ -1,0 +1,11 @@
+threads: 12
+davidson 0 1  |r|= 4.47  e= [-20.5]  max|de|= -20.5  lindep=    1
+davidson 1 2  |r|= 3.33  e= [-23.36960364]  max|de|= -2.87  lindep=    1
+davidson 2 3  |r|= 2.84  e= [-24.72459074]  max|de|= -1.35  lindep= 0.997
+davidson 3 4  |r|= 2.64  e= [-25.70356174]  max|de|= -0.979  lindep= 0.988
+davidson 4 5  |r|= 2.64  e= [-26.5623511]  max|de|= -0.859  lindep= 0.997
+davidson 5 6  |r|= 2.56  e= [-27.33619545]  max|de|= -0.774  lindep= 0.994
+davidson 6 7  |r|= 2.52  e= [-28.02995909]  max|de|= -0.694  lindep= 0.996
+davidson 7 8  |r|= 2.51  e= [-28.67896908]  max|de|= -0.649  lindep= 0.995
+davidson 8 9  |r|= 2.53  e= [-29.3019416]  max|de|= -0.623  lindep= 0.996
+davidson 9 10  |r|= 2.53  e= [-29.90919325]  max|de|= -0.607  lindep= 0.996

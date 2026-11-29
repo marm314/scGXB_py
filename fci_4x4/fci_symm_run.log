@@ -1,0 +1,276 @@
+threads: 10
+Guessing CI wfn symmetry = 0
+Num symmetry allowed elements 4777380
+davidson 0 1  |r|= 6.32  e= [-20.5]  max|de|= -20.5  lindep=    1
+davidson 1 2  |r|= 4.86  e= [-25.09849607]  max|de|= -4.6  lindep=    1
+davidson 2 3  |r|= 3.79  e= [-27.25706292]  max|de|= -2.16  lindep=    1
+davidson 3 4  |r|= 3.02  e= [-28.4540432]  max|de|= -1.2  lindep=    1
+davidson 4 5  |r|= 2.45  e= [-29.1814624]  max|de|= -0.727  lindep=    1
+davidson 5 6  |r|= 2.03  e= [-29.64844165]  max|de|= -0.467  lindep=    1
+davidson 6 7  |r|= 1.72  e= [-29.96639163]  max|de|= -0.318  lindep=    1
+davidson 7 8  |r|= 1.51  e= [-30.19909993]  max|de|= -0.233  lindep= 0.999
+davidson 8 9  |r|= 1.38  e= [-30.38313127]  max|de|= -0.184  lindep= 0.999
+davidson 9 10  |r|= 1.35  e= [-30.54479477]  max|de|= -0.162  lindep= 0.999
+davidson 10 11  |r|= 1.38  e= [-30.70838861]  max|de|= -0.164  lindep= 0.999
+davidson 11 12  |r|= 1.44  e= [-30.88638784]  max|de|= -0.178  lindep= 0.998
+davidson 12 13  |r|=  1.5  e= [-31.07718531]  max|de|= -0.191  lindep= 0.998
+davidson 13 14  |r|= 1.59  e= [-31.2847526]  max|de|= -0.208  lindep= 0.999
+davidson 14 15  |r|= 1.83  e= [-31.53538954]  max|de|= -0.251  lindep= 0.999
+davidson 15 16  |r|= 2.15  e= [-31.87455473]  max|de|= -0.339  lindep= 0.999
+davidson 16 17  |r|= 2.18  e= [-32.27610153]  max|de|= -0.402  lindep= 0.999
+davidson 17 18  |r|=  1.8  e= [-32.60362418]  max|de|= -0.328  lindep= 0.998
+davidson 18 19  |r|= 1.32  e= [-32.8010323]  max|de|= -0.197  lindep= 0.999
+davidson 19 20  |r|= 0.943  e= [-32.90578696]  max|de|= -0.105  lindep= 0.999
+davidson 20 1  |r|= 0.943  e= [-32.90578696]  max|de|= -4.97e-14  lindep=    1
+davidson 21 2  |r|= 0.634  e= [-32.94202775]  max|de|= -0.0362  lindep=    1
+davidson 22 3  |r|= 0.579  e= [-32.97310004]  max|de|= -0.0311  lindep= 0.999
+davidson 23 4  |r|= 0.458  e= [-32.99510662]  max|de|= -0.022  lindep=    1
+davidson 24 5  |r|= 0.34  e= [-33.00834734]  max|de|= -0.0132  lindep= 0.999
+davidson 25 6  |r|= 0.249  e= [-33.0156411]  max|de|= -0.00729  lindep= 0.999
+davidson 26 7  |r|= 0.183  e= [-33.01959646]  max|de|= -0.00396  lindep= 0.999
+davidson 27 8  |r|= 0.136  e= [-33.02176896]  max|de|= -0.00217  lindep= 0.999
+davidson 28 9  |r|= 0.103  e= [-33.02298489]  max|de|= -0.00122  lindep= 0.999
+davidson 29 10  |r|= 0.077  e= [-33.02367785]  max|de|= -0.000693  lindep=    1
+davidson 30 11  |r|= 0.0565  e= [-33.02406159]  max|de|= -0.000384  lindep=    1
+davidson 31 12  |r|= 0.0411  e= [-33.02426632]  max|de|= -0.000205  lindep=    1
+davidson 32 13  |r|= 0.03  e= [-33.02437605]  max|de|= -0.00011  lindep=    1
+davidson 33 14  |r|= 0.0221  e= [-33.02443517]  max|de|= -5.91e-05  lindep=    1
+davidson 34 15  |r|= 0.0162  e= [-33.02446706]  max|de|= -3.19e-05  lindep=    1
+davidson 35 16  |r|= 0.0119  e= [-33.02448422]  max|de|= -1.72e-05  lindep=    1
+davidson 36 17  |r|= 0.00857  e= [-33.02449347]  max|de|= -9.25e-06  lindep=    1
+davidson 37 18  |r|= 0.00617  e= [-33.02449836]  max|de|= -4.9e-06  lindep=    1
+davidson 38 19  |r|= 0.00442  e= [-33.02450096]  max|de|= -2.59e-06  lindep=    1
+davidson 39 20  |r|= 0.00312  e= [-33.02450233]  max|de|= -1.37e-06  lindep=    1
+davidson 40 1  |r|= 0.00312  e= [-33.02450233]  max|de|= -7.11e-15  lindep=    1
+davidson 41 2  |r|= 0.00212  e= [-33.0245028]  max|de|= -4.75e-07  lindep=    1
+davidson 42 3  |r|= 0.00177  e= [-33.02450322]  max|de|= -4.18e-07  lindep=    1
+davidson 43 4  |r|= 0.00124  e= [-33.02450341]  max|de|= -1.85e-07  lindep= 0.993
+davidson 44 5  |r|= 0.000986  e= [-33.02450353]  max|de|= -1.18e-07  lindep= 0.996
+davidson 45 6  |r|= 0.000725  e= [-33.02450359]  max|de|= -6.3e-08  lindep=    1
+davidson 46 7  |r|= 0.000555  e= [-33.02450362]  max|de|= -3.6e-08  lindep= 0.999
+davidson 47 8  |r|= 0.000419  e= [-33.02450364]  max|de|= -2.03e-08  lindep=    1
+davidson 48 9  |r|= 0.000319  e= [-33.02450366]  max|de|= -1.16e-08  lindep=    1
+davidson 49 10  |r|= 0.000239  e= [-33.02450366]  max|de|= -6.6e-09  lindep=    1
+davidson 50 11  |r|= 0.000176  e= [-33.02450367]  max|de|= -3.68e-09  lindep=    1
+davidson 51 12  |r|= 0.000127  e= [-33.02450367]  max|de|= -1.97e-09  lindep=    1
+davidson 52 13  |r|= 9.3e-05  e= [-33.02450367]  max|de|= -1.04e-09  lindep=    1
+davidson 53 14  |r|= 6.85e-05  e= [-33.02450367]  max|de|= -5.58e-10  lindep=    1
+davidson 54 15  |r|= 5.04e-05  e= [-33.02450367]  max|de|= -3.02e-10  lindep=    1
+davidson 55 16  |r|= 3.68e-05  e= [-33.02450367]  max|de|= -1.62e-10  lindep=    1
+root 0 converged  |r|= 2.64e-05  e= -33.02450367101625  max|de|= -8.46e-11
+converged 56 17  |r|= 2.64e-05  e= [-33.02450367]  max|de|= -8.46e-11
+U=-4.1: E_FCI = -33.0245036710  <S^2> = 5.78e-13  (161 s)   ref = -33.0245036711   diff = +8.97e-11
+Num symmetry allowed elements 4777380
+davidson 0 1  |r|= 0.0997  e= [-33.31744241]  max|de|= -33.3  lindep= 0.995
+davidson 1 2  |r|= 0.0556  e= [-33.31890714]  max|de|= -0.00146  lindep= 0.996
+davidson 2 3  |r|= 0.0421  e= [-33.3192191]  max|de|= -0.000312  lindep= 0.988
+davidson 3 4  |r|= 0.0306  e= [-33.31934944]  max|de|= -0.00013  lindep= 0.99
+davidson 4 5  |r|= 0.0219  e= [-33.31940993]  max|de|= -6.05e-05  lindep= 0.996
+davidson 5 6  |r|= 0.017  e= [-33.31944125]  max|de|= -3.13e-05  lindep= 0.998
+davidson 6 7  |r|= 0.0145  e= [-33.31946094]  max|de|= -1.97e-05  lindep= 0.998
+davidson 7 8  |r|= 0.012  e= [-33.319475]  max|de|= -1.41e-05  lindep= 0.999
+davidson 8 9  |r|= 0.00766  e= [-33.31948291]  max|de|= -7.9e-06  lindep= 0.999
+davidson 9 10  |r|= 0.0039  e= [-33.31948552]  max|de|= -2.61e-06  lindep= 0.999
+davidson 10 11  |r|= 0.00203  e= [-33.31948618]  max|de|= -6.66e-07  lindep= 0.999
+davidson 11 12  |r|= 0.00125  e= [-33.31948639]  max|de|= -2.04e-07  lindep= 0.999
+davidson 12 13  |r|= 0.000842  e= [-33.31948647]  max|de|= -8.71e-08  lindep= 0.999
+davidson 13 14  |r|= 0.000567  e= [-33.31948651]  max|de|= -4.12e-08  lindep= 0.999
+davidson 14 15  |r|= 0.000402  e= [-33.31948653]  max|de|= -1.98e-08  lindep= 0.999
+davidson 15 16  |r|= 0.000278  e= [-33.31948654]  max|de|= -1.02e-08  lindep= 0.999
+davidson 16 17  |r|= 0.000179  e= [-33.31948655]  max|de|= -4.37e-09  lindep= 0.999
+davidson 17 18  |r|= 0.000126  e= [-33.31948655]  max|de|= -1.91e-09  lindep= 0.999
+davidson 18 19  |r|= 8.25e-05  e= [-33.31948655]  max|de|= -9.21e-10  lindep= 0.999
+davidson 19 20  |r|= 5.11e-05  e= [-33.31948655]  max|de|= -3.8e-10  lindep= 0.999
+davidson 20 1  |r|= 5.11e-05  e= [-33.31948655]  max|de|= 6.39e-14  lindep=    1
+root 0 converged  |r|= 2.98e-05  e= -33.31948655150086  max|de|= -1e-10
+converged 21 2  |r|= 2.98e-05  e= [-33.31948655]  max|de|= -1e-10
+U=-4.2: E_FCI = -33.3194865515  <S^2> = 7.93e-13  (67 s)
+Num symmetry allowed elements 4777380
+davidson 0 1  |r|= 0.0998  e= [-33.61652028]  max|de|= -33.6  lindep= 0.995
+davidson 1 2  |r|= 0.0563  e= [-33.61798131]  max|de|= -0.00146  lindep= 0.996
+davidson 2 3  |r|= 0.043  e= [-33.61829826]  max|de|= -0.000317  lindep= 0.987
+davidson 3 4  |r|= 0.0316  e= [-33.61843457]  max|de|= -0.000136  lindep= 0.99
+davidson 4 5  |r|= 0.0228  e= [-33.61849925]  max|de|= -6.47e-05  lindep= 0.997
+davidson 5 6  |r|= 0.0178  e= [-33.61853329]  max|de|= -3.4e-05  lindep= 0.998
+davidson 6 7  |r|= 0.0153  e= [-33.61855506]  max|de|= -2.18e-05  lindep= 0.998
+davidson 7 8  |r|= 0.0127  e= [-33.61857068]  max|de|= -1.56e-05  lindep= 0.998
+davidson 8 9  |r|= 0.00811  e= [-33.61857948]  max|de|= -8.8e-06  lindep= 0.999
+davidson 9 10  |r|= 0.00415  e= [-33.61858241]  max|de|= -2.93e-06  lindep= 0.999
+davidson 10 11  |r|= 0.00217  e= [-33.61858317]  max|de|= -7.56e-07  lindep= 0.999
+davidson 11 12  |r|= 0.00135  e= [-33.6185834]  max|de|= -2.35e-07  lindep= 0.998
+davidson 12 13  |r|= 0.000918  e= [-33.61858351]  max|de|= -1.02e-07  lindep= 0.999
+davidson 13 14  |r|= 0.000622  e= [-33.61858356]  max|de|= -4.91e-08  lindep= 0.999
+davidson 14 15  |r|= 0.00044  e= [-33.61858358]  max|de|= -2.37e-08  lindep= 0.999
+davidson 15 16  |r|= 0.000305  e= [-33.61858359]  max|de|= -1.21e-08  lindep= 0.999
+davidson 16 17  |r|= 0.000198  e= [-33.6185836]  max|de|= -5.3e-09  lindep= 0.999
+davidson 17 18  |r|= 0.00014  e= [-33.6185836]  max|de|= -2.35e-09  lindep= 0.999
+davidson 18 19  |r|= 9.18e-05  e= [-33.6185836]  max|de|= -1.14e-09  lindep= 0.999
+davidson 19 20  |r|= 5.68e-05  e= [-33.6185836]  max|de|= -4.69e-10  lindep= 0.999
+davidson 20 1  |r|= 5.68e-05  e= [-33.6185836]  max|de|= 4.26e-14  lindep=    1
+davidson 21 2  |r|= 3.34e-05  e= [-33.6185836]  max|de|= -1.24e-10  lindep=    1
+root 0 converged  |r|= 2.44e-05  e= -33.61858360148005  max|de|= -7.3e-11
+converged 22 3  |r|= 2.44e-05  e= [-33.6185836]  max|de|= -7.3e-11
+U=-4.3: E_FCI = -33.6185836015  <S^2> = 5.52e-13  (70 s)   ref = -33.6185836016   diff = +7.40e-11
+Num symmetry allowed elements 4777380
+davidson 0 1  |r|= 0.0998  e= [-33.91974993]  max|de|= -33.9  lindep= 0.994
+davidson 1 2  |r|= 0.057  e= [-33.92120562]  max|de|= -0.00146  lindep= 0.996
+davidson 2 3  |r|= 0.0439  e= [-33.92152709]  max|de|= -0.000321  lindep= 0.986
+davidson 3 4  |r|= 0.0325  e= [-33.92166931]  max|de|= -0.000142  lindep= 0.99
+davidson 4 5  |r|= 0.0236  e= [-33.92173818]  max|de|= -6.89e-05  lindep= 0.997
+davidson 5 6  |r|= 0.0186  e= [-33.92177499]  max|de|= -3.68e-05  lindep= 0.998
+davidson 6 7  |r|= 0.016  e= [-33.92179887]  max|de|= -2.39e-05  lindep= 0.998
+davidson 7 8  |r|= 0.0133  e= [-33.9218161]  max|de|= -1.72e-05  lindep= 0.998
+davidson 8 9  |r|= 0.00856  e= [-33.92182584]  max|de|= -9.74e-06  lindep= 0.999
+davidson 9 10  |r|= 0.0044  e= [-33.92182912]  max|de|= -3.28e-06  lindep= 0.999
+davidson 10 11  |r|= 0.00232  e= [-33.92182997]  max|de|= -8.51e-07  lindep= 0.999
+davidson 11 12  |r|= 0.00145  e= [-33.92183024]  max|de|= -2.69e-07  lindep= 0.998
+davidson 12 13  |r|= 0.000999  e= [-33.92183036]  max|de|= -1.19e-07  lindep= 0.999
+davidson 13 14  |r|= 0.00068  e= [-33.92183042]  max|de|= -5.83e-08  lindep= 0.999
+davidson 14 15  |r|= 0.00048  e= [-33.92183045]  max|de|= -2.83e-08  lindep= 0.999
+davidson 15 16  |r|= 0.000334  e= [-33.92183046]  max|de|= -1.44e-08  lindep= 0.999
+davidson 16 17  |r|= 0.000219  e= [-33.92183047]  max|de|= -6.38e-09  lindep= 0.999
+davidson 17 18  |r|= 0.000155  e= [-33.92183047]  max|de|= -2.87e-09  lindep= 0.999
+davidson 18 19  |r|= 0.000102  e= [-33.92183047]  max|de|= -1.4e-09  lindep= 0.999
+davidson 19 20  |r|= 6.32e-05  e= [-33.92183047]  max|de|= -5.75e-10  lindep= 0.999
+davidson 20 1  |r|= 6.32e-05  e= [-33.92183047]  max|de|=    0  lindep=    1
+davidson 21 2  |r|= 3.75e-05  e= [-33.92183047]  max|de|= -1.54e-10  lindep=    1
+root 0 converged  |r|= 2.77e-05  e= -33.92183047136122  max|de|= -9.24e-11
+converged 22 3  |r|= 2.77e-05  e= [-33.92183047]  max|de|= -9.24e-11
+U=-4.4: E_FCI = -33.9218304714  <S^2> = 7.03e-13  (67 s)
+Num symmetry allowed elements 4777380
+davidson 0 1  |r|= 0.0997  e= [-34.22716316]  max|de|= -34.2  lindep= 0.994
+davidson 1 2  |r|= 0.0577  e= [-34.22861187]  max|de|= -0.00145  lindep= 0.995
+davidson 2 3  |r|= 0.0448  e= [-34.22893733]  max|de|= -0.000325  lindep= 0.985
+davidson 3 4  |r|= 0.0334  e= [-34.2290853]  max|de|= -0.000148  lindep= 0.989
+davidson 4 5  |r|= 0.0244  e= [-34.22915834]  max|de|= -7.3e-05  lindep= 0.997
+davidson 5 6  |r|= 0.0194  e= [-34.22919791]  max|de|= -3.96e-05  lindep= 0.998
+davidson 6 7  |r|= 0.0168  e= [-34.22922393]  max|de|= -2.6e-05  lindep= 0.998
+davidson 7 8  |r|= 0.014  e= [-34.22924283]  max|de|= -1.89e-05  lindep= 0.998
+davidson 8 9  |r|= 0.00901  e= [-34.22925354]  max|de|= -1.07e-05  lindep= 0.999
+davidson 9 10  |r|= 0.00466  e= [-34.22925718]  max|de|= -3.64e-06  lindep= 0.999
+davidson 10 11  |r|= 0.00247  e= [-34.22925814]  max|de|= -9.56e-07  lindep= 0.999
+davidson 11 12  |r|= 0.00156  e= [-34.22925844]  max|de|= -3.06e-07  lindep= 0.998
+davidson 12 13  |r|= 0.00108  e= [-34.22925858]  max|de|= -1.38e-07  lindep= 0.999
+davidson 13 14  |r|= 0.00074  e= [-34.22925865]  max|de|= -6.85e-08  lindep= 0.999
+davidson 14 15  |r|= 0.000522  e= [-34.22925868]  max|de|= -3.33e-08  lindep= 0.999
+davidson 15 16  |r|= 0.000364  e= [-34.2292587]  max|de|= -1.69e-08  lindep= 0.999
+davidson 16 17  |r|= 0.000241  e= [-34.22925871]  max|de|= -7.62e-09  lindep= 0.999
+davidson 17 18  |r|= 0.000171  e= [-34.22925871]  max|de|= -3.48e-09  lindep= 0.999
+davidson 18 19  |r|= 0.000113  e= [-34.22925871]  max|de|= -1.7e-09  lindep= 0.999
+davidson 19 20  |r|= 7e-05  e= [-34.22925871]  max|de|= -7e-10  lindep= 0.998
+davidson 20 1  |r|= 7e-05  e= [-34.22925871]  max|de|= -7.11e-15  lindep=    1
+davidson 21 2  |r|= 4.19e-05  e= [-34.22925872]  max|de|= -1.89e-10  lindep=    1
+root 0 converged  |r|= 3.14e-05  e= -34.22925871513315  max|de|= -1.16e-10
+converged 22 3  |r|= 3.14e-05  e= [-34.22925872]  max|de|= -1.16e-10
+U=-4.5: E_FCI = -34.2292587151  <S^2> = 8.88e-13  (71 s)
+Num symmetry allowed elements 4777380
+davidson 0 1  |r|= 0.0997  e= [-34.53878694]  max|de|= -34.5  lindep= 0.994
+davidson 1 2  |r|= 0.0583  e= [-34.54022687]  max|de|= -0.00144  lindep= 0.995
+davidson 2 3  |r|= 0.0456  e= [-34.54055568]  max|de|= -0.000329  lindep= 0.984
+davidson 3 4  |r|= 0.0343  e= [-34.54070916]  max|de|= -0.000153  lindep= 0.989
+davidson 4 5  |r|= 0.0252  e= [-34.54078629]  max|de|= -7.71e-05  lindep= 0.997
+davidson 5 6  |r|= 0.0201  e= [-34.54082857]  max|de|= -4.23e-05  lindep= 0.998
+davidson 6 7  |r|= 0.0175  e= [-34.54085673]  max|de|= -2.82e-05  lindep= 0.998
+davidson 7 8  |r|= 0.0146  e= [-34.5408773]  max|de|= -2.06e-05  lindep= 0.998
+davidson 8 9  |r|= 0.00947  e= [-34.54088902]  max|de|= -1.17e-05  lindep= 0.999
+davidson 9 10  |r|= 0.00492  e= [-34.54089304]  max|de|= -4.02e-06  lindep= 0.999
+davidson 10 11  |r|= 0.00263  e= [-34.54089411]  max|de|= -1.07e-06  lindep= 0.999
+davidson 11 12  |r|= 0.00167  e= [-34.54089446]  max|de|= -3.47e-07  lindep= 0.998
+davidson 12 13  |r|= 0.00117  e= [-34.54089462]  max|de|= -1.59e-07  lindep= 0.998
+davidson 13 14  |r|= 0.000802  e= [-34.5408947]  max|de|= -7.99e-08  lindep= 0.999
+davidson 14 15  |r|= 0.000565  e= [-34.54089474]  max|de|= -3.9e-08  lindep= 0.999
+davidson 15 16  |r|= 0.000395  e= [-34.54089476]  max|de|= -1.97e-08  lindep= 0.999
+davidson 16 17  |r|= 0.000264  e= [-34.54089477]  max|de|= -9.03e-09  lindep= 0.999
+davidson 17 18  |r|= 0.000188  e= [-34.54089477]  max|de|= -4.18e-09  lindep= 0.999
+davidson 18 19  |r|= 0.000124  e= [-34.54089477]  max|de|= -2.05e-09  lindep= 0.998
+davidson 19 20  |r|= 7.81e-05  e= [-34.54089477]  max|de|= -8.44e-10  lindep= 0.998
+davidson 20 1  |r|= 7.81e-05  e= [-34.54089477]  max|de|= -4.97e-14  lindep=    1
+davidson 21 2  |r|= 4.7e-05  e= [-34.54089477]  max|de|= -2.3e-10  lindep= 0.997
+davidson 22 3  |r|= 3.65e-05  e= [-34.54089477]  max|de|= -1.45e-10  lindep= 0.99
+root 0 converged  |r|= 2.69e-05  e= -34.5408947747344  max|de|= -7.6e-11
+converged 23 4  |r|= 2.69e-05  e= [-34.54089477]  max|de|= -7.6e-11
+U=-4.6: E_FCI = -34.5408947747  <S^2> = 8.58e-13  (72 s)   ref = -34.5408947740   diff = -7.34e-10
+Num symmetry allowed elements 4777380
+davidson 0 1  |r|= 0.0996  e= [-34.85464207]  max|de|= -34.9  lindep= 0.993
+davidson 1 2  |r|= 0.0589  e= [-34.85607132]  max|de|= -0.00143  lindep= 0.994
+davidson 2 3  |r|= 0.0463  e= [-34.85640275]  max|de|= -0.000331  lindep= 0.983
+davidson 3 4  |r|= 0.0351  e= [-34.85656139]  max|de|= -0.000159  lindep= 0.989
+davidson 4 5  |r|= 0.0259  e= [-34.85664245]  max|de|= -8.11e-05  lindep= 0.997
+davidson 5 6  |r|= 0.0208  e= [-34.85668733]  max|de|= -4.49e-05  lindep= 0.998
+davidson 6 7  |r|= 0.0182  e= [-34.85671754]  max|de|= -3.02e-05  lindep= 0.998
+davidson 7 8  |r|= 0.0152  e= [-34.85673975]  max|de|= -2.22e-05  lindep= 0.998
+davidson 8 9  |r|= 0.00995  e= [-34.85675248]  max|de|= -1.27e-05  lindep= 0.998
+davidson 9 10  |r|= 0.00525  e= [-34.85675692]  max|de|= -4.44e-06  lindep= 0.997
+davidson 10 11  |r|= 0.00286  e= [-34.85675812]  max|de|= -1.2e-06  lindep= 0.994
+davidson 11 12  |r|= 0.00185  e= [-34.85675852]  max|de|= -3.98e-07  lindep= 0.987
+davidson 12 13  |r|= 0.00135  e= [-34.85675871]  max|de|= -1.88e-07  lindep= 0.985
+davidson 13 14  |r|= 0.000976  e= [-34.85675881]  max|de|= -1.02e-07  lindep= 0.99
+davidson 14 15  |r|= 0.000695  e= [-34.85675886]  max|de|= -5.28e-08  lindep= 0.996
+davidson 15 16  |r|= 0.000493  e= [-34.85675889]  max|de|= -2.82e-08  lindep= 0.998
+davidson 16 17  |r|= 0.000331  e= [-34.85675891]  max|de|= -1.43e-08  lindep= 0.999
+davidson 17 18  |r|= 0.00023  e= [-34.85675891]  max|de|= -6.47e-09  lindep= 0.999
+davidson 18 19  |r|= 0.000158  e= [-34.85675892]  max|de|= -3.22e-09  lindep= 0.999
+davidson 19 20  |r|= 0.0001  e= [-34.85675892]  max|de|= -1.38e-09  lindep= 0.999
+davidson 20 1  |r|= 0.0001  e= [-34.85675892]  max|de|= -1.42e-13  lindep=    1
+davidson 21 2  |r|= 6.12e-05  e= [-34.85675892]  max|de|= -3.89e-10  lindep=    1
+davidson 22 3  |r|= 4.57e-05  e= [-34.85675892]  max|de|= -2.5e-10  lindep= 0.997
+davidson 23 4  |r|= 3.32e-05  e= [-34.85675892]  max|de|= -1.29e-10  lindep= 0.998
+root 0 converged  |r|= 2.41e-05  e= -34.85675891823068  max|de|= -6.91e-11
+converged 24 5  |r|= 2.41e-05  e= [-34.85675892]  max|de|= -6.91e-11
+U=-4.7: E_FCI = -34.8567589182  <S^2> = 6.05e-13  (71 s)
+Num symmetry allowed elements 4777380
+davidson 0 1  |r|= 0.0994  e= [-35.1747421]  max|de|= -35.2  lindep= 0.993
+davidson 1 2  |r|= 0.0594  e= [-35.17615869]  max|de|= -0.00142  lindep= 0.994
+davidson 2 3  |r|= 0.047  e= [-35.17649191]  max|de|= -0.000333  lindep= 0.982
+davidson 3 4  |r|= 0.0358  e= [-35.17665526]  max|de|= -0.000163  lindep= 0.989
+davidson 4 5  |r|= 0.0266  e= [-35.17674]  max|de|= -8.47e-05  lindep= 0.997
+davidson 5 6  |r|= 0.0214  e= [-35.17678736]  max|de|= -4.74e-05  lindep= 0.998
+davidson 6 7  |r|= 0.0188  e= [-35.17681954]  max|de|= -3.22e-05  lindep= 0.998
+davidson 7 8  |r|= 0.0158  e= [-35.17684339]  max|de|= -2.38e-05  lindep= 0.998
+davidson 8 9  |r|= 0.0103  e= [-35.17685717]  max|de|= -1.38e-05  lindep= 0.998
+davidson 9 10  |r|= 0.00545  e= [-35.176862]  max|de|= -4.84e-06  lindep= 0.999
+davidson 10 11  |r|= 0.00295  e= [-35.17686332]  max|de|= -1.31e-06  lindep= 0.998
+davidson 11 12  |r|= 0.0019  e= [-35.17686375]  max|de|= -4.37e-07  lindep= 0.998
+davidson 12 13  |r|= 0.00135  e= [-35.17686396]  max|de|= -2.05e-07  lindep= 0.997
+davidson 13 14  |r|= 0.000955  e= [-35.17686406]  max|de|= -1.04e-07  lindep= 0.994
+davidson 14 15  |r|= 0.000708  e= [-35.17686411]  max|de|= -4.95e-08  lindep= 0.984
+davidson 15 16  |r|= 0.000524  e= [-35.17686414]  max|de|= -2.73e-08  lindep= 0.984
+davidson 16 17  |r|= 0.000359  e= [-35.17686415]  max|de|= -1.57e-08  lindep= 0.994
+davidson 17 18  |r|= 0.000251  e= [-35.17686416]  max|de|= -7.58e-09  lindep= 0.997
+davidson 18 19  |r|= 0.000174  e= [-35.17686417]  max|de|= -3.83e-09  lindep= 0.998
+davidson 19 20  |r|= 0.000111  e= [-35.17686417]  max|de|= -1.67e-09  lindep= 0.999
+davidson 20 1  |r|= 0.000111  e= [-35.17686417]  max|de|= -4.97e-14  lindep=    1
+davidson 21 2  |r|= 6.79e-05  e= [-35.17686417]  max|de|= -4.74e-10  lindep=    1
+davidson 22 3  |r|= 5.14e-05  e= [-35.17686417]  max|de|= -3.1e-10  lindep= 0.997
+davidson 23 4  |r|= 3.75e-05  e= [-35.17686417]  max|de|= -1.62e-10  lindep= 0.998
+root 0 converged  |r|= 2.75e-05  e= -35.176864169091715  max|de|= -8.68e-11
+converged 24 5  |r|= 2.75e-05  e= [-35.17686417]  max|de|= -8.68e-11
+U=-4.8: E_FCI = -35.1768641691  <S^2> = 8.29e-13  (77 s)
+Num symmetry allowed elements 4777380
+davidson 0 1  |r|= 0.0993  e= [-35.49909229]  max|de|= -35.5  lindep= 0.993
+davidson 1 2  |r|= 0.0598  e= [-35.50049416]  max|de|= -0.0014  lindep= 0.993
+davidson 2 3  |r|= 0.0476  e= [-35.50082826]  max|de|= -0.000334  lindep= 0.981
+davidson 3 4  |r|= 0.0364  e= [-35.50099577]  max|de|= -0.000168  lindep= 0.989
+davidson 4 5  |r|= 0.0272  e= [-35.50108387]  max|de|= -8.81e-05  lindep= 0.997
+davidson 5 6  |r|= 0.022  e= [-35.50113347]  max|de|= -4.96e-05  lindep= 0.998
+davidson 6 7  |r|= 0.0194  e= [-35.50116744]  max|de|= -3.4e-05  lindep= 0.998
+davidson 7 8  |r|= 0.0163  e= [-35.50119278]  max|de|= -2.53e-05  lindep= 0.998
+davidson 8 9  |r|= 0.0108  e= [-35.50120754]  max|de|= -1.48e-05  lindep= 0.998
+davidson 9 10  |r|= 0.00581  e= [-35.50121279]  max|de|= -5.25e-06  lindep= 0.997
+davidson 10 11  |r|= 0.00324  e= [-35.50121424]  max|de|= -1.46e-06  lindep= 0.992
+davidson 11 12  |r|= 0.00214  e= [-35.50121474]  max|de|= -4.97e-07  lindep= 0.983
+davidson 12 13  |r|= 0.00158  e= [-35.50121499]  max|de|= -2.47e-07  lindep= 0.985
+davidson 13 14  |r|= 0.00114  e= [-35.50121512]  max|de|= -1.39e-07  lindep= 0.993
+davidson 14 15  |r|= 0.000808  e= [-35.5012152]  max|de|= -7.26e-08  lindep= 0.997
+davidson 15 16  |r|= 0.000573  e= [-35.50121524]  max|de|= -3.82e-08  lindep= 0.998
+davidson 16 17  |r|= 0.000391  e= [-35.50121525]  max|de|= -1.95e-08  lindep= 0.999
+davidson 17 18  |r|= 0.000273  e= [-35.50121526]  max|de|= -9.04e-09  lindep= 0.998
+davidson 18 19  |r|= 0.00019  e= [-35.50121527]  max|de|= -4.52e-09  lindep= 0.999
+davidson 19 20  |r|= 0.000122  e= [-35.50121527]  max|de|= -2e-09  lindep= 0.999
+davidson 20 1  |r|= 0.000122  e= [-35.50121527]  max|de|= 1.42e-14  lindep=    1
+davidson 21 2  |r|= 7.49e-05  e= [-35.50121527]  max|de|= -5.72e-10  lindep=    1
+davidson 22 3  |r|= 5.75e-05  e= [-35.50121527]  max|de|= -3.81e-10  lindep= 0.997
+davidson 23 4  |r|= 4.2e-05  e= [-35.50121527]  max|de|= -2.04e-10  lindep= 0.998
+root 0 converged  |r|= 3.05e-05  e= -35.501215271654246  max|de|= -1.1e-10
+converged 24 5  |r|= 3.05e-05  e= [-35.50121527]  max|de|= -1.1e-10
+U=-4.9: E_FCI = -35.5012152717  <S^2> = 9.63e-13  (75 s)
