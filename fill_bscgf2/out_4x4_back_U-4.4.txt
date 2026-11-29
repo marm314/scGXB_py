@@ -1,0 +1,61 @@
+RHF: E = -30.87500000 | nmo (sites) = 16
+RI:  naux = 16  (16 attractive/signed auxiliary mode(s))
+BCS guess: Delta_guess = 8.0000 | mu_guess = -4.8552 | quasiparticle spread = [-7.7401, 7.7401]
+RHFB total energy (BCS-ansatz mean-field reference) : -27.31379561
+IR:  Lambda = 4644 | L_F = 55 | L_B = 55
+Restart: warm-started (P, Panom, Sigma_c) from /home/marm314/TITOU/HFB/scGXB_py/fill_bscgf2/ckpt_chain_4x4_back.npz (saved at nelec=10, beta=100, converged=True).
+it   1  E = -33.14847208  Ec = -1.969656  mu = -2.7354  Tr[P] = 10.000000  ||Panom|| = 1.0314e+00  |dSigma| = 1.97e-02  IR-decay = 9.5e-06
+it   2  E = -33.16993321  Ec = -1.995972  mu = -2.7312  Tr[P] = 10.000000  ||Panom|| = 1.0252e+00  |dSigma| = 1.12e-02  IR-decay = 5.6e-06
+it   3  E = -33.18248472  Ec = -2.020619  mu = -2.7288  Tr[P] = 10.000000  ||Panom|| = 1.0190e+00  |dSigma| = 6.34e-03  IR-decay = 3.4e-06
+it   4  E = -33.18979986  Ec = -2.043968  mu = -2.7275  Tr[P] = 10.000000  ||Panom|| = 1.0129e+00  |dSigma| = 3.73e-03  IR-decay = 2.0e-06
+it   5  E = -33.19404276  Ec = -2.066261  mu = -2.7268  Tr[P] = 10.000000  ||Panom|| = 1.0069e+00  |dSigma| = 2.77e-03  IR-decay = 1.2e-06
+it   6  E = -33.20009341  Ec = -2.132310  mu = -2.7260  Tr[P] = 10.000000  ||Panom|| = 9.8892e-01  |dSigma| = 3.83e-03  IR-decay = 3.5e-08
+it   7  E = -33.20610125  Ec = -2.778079  mu = -2.7329  Tr[P] = 10.000000  ||Panom|| = 8.0417e-01  |dSigma| = 1.23e-02  IR-decay = 3.4e-08
+it   8  E = -33.20635433  Ec = -2.540246  mu = -2.7300  Tr[P] = 10.000000  ||Panom|| = 8.7429e-01  |dSigma| = 9.66e-03  IR-decay = 4.2e-08
+it   9  E = -33.20742191  Ec = -2.485432  mu = -2.7297  Tr[P] = 10.000000  ||Panom|| = 8.9019e-01  |dSigma| = 1.16e-02  IR-decay = 4.3e-08
+it  10  E = -33.18400587  Ec = -3.605481  mu = -2.7473  Tr[P] = 10.000000  ||Panom|| = 5.1584e-01  |dSigma| = 3.43e-02  IR-decay = 1.2e-08
+it  11  E = -33.20074913  Ec = -3.385231  mu = -2.7418  Tr[P] = 10.000000  ||Panom|| = 6.0383e-01  |dSigma| = 2.00e-02  IR-decay = 2.1e-08
+it  12  E = -33.16016891  Ec = -3.804481  mu = -2.7526  Tr[P] = 10.000000  ||Panom|| = 4.2180e-01  |dSigma| = 4.47e-02  IR-decay = 1.2e-08
+it  13  E = -33.16383201  Ec = -3.794373  mu = -2.7521  Tr[P] = 10.000000  ||Panom|| = 4.2738e-01  |dSigma| = 4.31e-02  IR-decay = 1.2e-08
+it  14  E = -33.18218303  Ec = -3.749556  mu = -2.7493  Tr[P] = 10.000000  ||Panom|| = 4.5156e-01  |dSigma| = 3.29e-02  IR-decay = 1.2e-08
+it  15  E = -33.18888378  Ec = -3.529800  mu = -2.7456  Tr[P] = 10.000000  ||Panom|| = 5.4732e-01  |dSigma| = 2.94e-02  IR-decay = 1.6e-08
+it  16  E = -32.63010303  Ec = -3.936464  mu = -2.8002  Tr[P] = 10.000000  ||Panom|| = 2.3130e-01  |dSigma| = 8.72e-02  IR-decay = 1.3e-08
+it  17  E = -33.25798851  Ec = -1.300910  mu = -2.7638  Tr[P] = 10.000000  ||Panom|| = 1.2265e+00  |dSigma| = 2.51e-01  IR-decay = 3.9e-08
+it  18  E = -32.93858166  Ec = -4.161307  mu = -2.7766  Tr[P] = 10.000000  ||Panom|| = 2.1539e-02  |dSigma| = 7.26e-02  IR-decay = 1.4e-08
+it  19  E = -32.06376186  Ec = -3.171204  mu = -2.8444  Tr[P] = 10.000000  ||Panom|| = 5.6568e-01  |dSigma| = 1.74e-01  IR-decay = 2.0e-08
+it  20  E = -32.40045171  Ec = -3.628914  mu = -2.8171  Tr[P] = 10.000000  ||Panom|| = 3.9494e-01  |dSigma| = 1.20e-01  IR-decay = 1.2e-08
+it  21  E = -33.21230366  Ec = -3.689022  mu = -2.7444  Tr[P] = 10.000000  ||Panom|| = 4.8300e-01  |dSigma| = 1.12e-02  IR-decay = 1.2e-08
+it  22  E = -33.20219721  Ec = -3.398098  mu = -2.7414  Tr[P] = 10.000000  ||Panom|| = 5.9916e-01  |dSigma| = 1.53e-02  IR-decay = 2.1e-08
+it  23  E = -33.19241472  Ec = -3.151001  mu = -2.7395  Tr[P] = 10.000000  ||Panom|| = 6.8512e-01  |dSigma| = 2.12e-02  IR-decay = 2.8e-08
+it  24  E = -33.20366400  Ec = -3.339052  mu = -2.7404  Tr[P] = 10.000000  ||Panom|| = 6.2085e-01  |dSigma| = 1.44e-02  IR-decay = 2.3e-08
+it  25  E = -33.21104699  Ec = -3.607848  mu = -2.7433  Tr[P] = 10.000000  ||Panom|| = 5.1777e-01  |dSigma| = 1.12e-02  IR-decay = 1.4e-08
+it  26  E = -33.23533444  Ec = -2.211961  mu = -2.7297  Tr[P] = 10.000000  ||Panom|| = 9.6965e-01  |dSigma| = 4.61e-02  IR-decay = 4.3e-08
+it  27  E = -33.23764670  Ec = -2.658792  mu = -2.7287  Tr[P] = 10.000000  ||Panom|| = 8.4202e-01  |dSigma| = 1.17e-02  IR-decay = 4.3e-08
+it  28  E = -33.20329677  Ec = -3.008930  mu = -2.7366  Tr[P] = 10.000000  ||Panom|| = 7.3249e-01  |dSigma| = 1.96e-02  IR-decay = 3.3e-08
+it  29  E = -33.19676980  Ec = -3.941150  mu = -2.7498  Tr[P] = 10.000000  ||Panom|| = 3.5319e-01  |dSigma| = 1.85e-02  IR-decay = 1.3e-08
+it  30  E = -33.22948150  Ec = -3.699255  mu = -2.7426  Tr[P] = 10.000000  ||Panom|| = 4.8061e-01  |dSigma| = 5.60e-03  IR-decay = 1.2e-08
+it  31  E = -33.21519270  Ec = -3.951415  mu = -2.7480  Tr[P] = 10.000000  ||Panom|| = 3.5034e-01  |dSigma| = 1.12e-02  IR-decay = 1.3e-08
+it  32  E = -33.15797117  Ec = -4.142918  mu = -2.7563  Tr[P] = 10.000000  ||Panom|| = 1.9072e-01  |dSigma| = 2.38e-02  IR-decay = 1.3e-08
+it  33  E = -33.22468761  Ec = -3.249562  mu = -2.7366  Tr[P] = 10.000000  ||Panom|| = 6.5437e-01  |dSigma| = 6.76e-03  IR-decay = 2.7e-08
+it  34  E = -33.21978044  Ec = -3.093909  mu = -2.7354  Tr[P] = 10.000000  ||Panom|| = 7.0630e-01  |dSigma| = 1.12e-02  IR-decay = 3.1e-08
+it  35  E = -33.21238437  Ec = -2.383023  mu = -2.7329  Tr[P] = 10.000000  ||Panom|| = 9.2022e-01  |dSigma| = 4.71e-02  IR-decay = 4.4e-08
+it  36  E = -33.22039486  Ec = -3.069861  mu = -2.7351  Tr[P] = 10.000000  ||Panom|| = 7.1422e-01  |dSigma| = 1.25e-02  IR-decay = 3.2e-08
+it  37  E = -33.23098732  Ec = -3.371363  mu = -2.7378  Tr[P] = 10.000000  ||Panom|| = 6.1182e-01  |dSigma| = 6.77e-03  IR-decay = 2.2e-08
+it  38  E = -33.22861355  Ec = -3.301158  mu = -2.7370  Tr[P] = 10.000000  ||Panom|| = 6.3674e-01  |dSigma| = 7.37e-03  IR-decay = 2.5e-08
+it  39  E = -33.23318898  Ec = -3.340206  mu = -2.7370  Tr[P] = 10.000000  ||Panom|| = 6.2327e-01  |dSigma| = 5.26e-03  IR-decay = 2.4e-08
+it  40  E = -33.22986615  Ec = -3.751702  mu = -2.7437  Tr[P] = 10.000000  ||Panom|| = 4.5686e-01  |dSigma| = 1.03e-02  IR-decay = 1.2e-08
+it  41  E = -33.56879110  Ec = -0.588591  mu = -2.7770  Tr[P] = 10.000000  ||Panom|| = 1.4651e+00  |dSigma| = 3.16e-01  IR-decay = 1.4e-07
+it  42  E = -33.00005622  Ec = -4.164632  mu = -2.7709  Tr[P] = 10.000000  ||Panom|| = 8.4659e-02  |dSigma| = 6.92e-02  IR-decay = 1.4e-08
+it  43  E = -32.93670389  Ec = -4.160507  mu = -2.7765  Tr[P] = 10.000000  ||Panom|| = 2.3337e-02  |dSigma| = 7.83e-02  IR-decay = 1.4e-08
+it  44  E = -33.78458073  Ec = -0.188369  mu = -2.8734  Tr[P] = 10.000000  ||Panom|| = 1.6582e+00  |dSigma| = 5.95e-01  IR-decay = 2.6e-07
+it  45  E = -32.88385990  Ec = -4.142693  mu = -2.7812  Tr[P] = 10.000000  ||Panom|| = 2.9503e-02  |dSigma| = 8.78e-02  IR-decay = 1.4e-08
+it  46  E = -33.25023026  Ec = -1.823877  mu = -2.7346  Tr[P] = 10.000000  ||Panom|| = 1.0782e+00  |dSigma| = 9.58e-02  IR-decay = 3.1e-08
+it  47  E = -33.23217998  Ec = -3.375445  mu = -2.7378  Tr[P] = 10.000000  ||Panom|| = 6.1047e-01  |dSigma| = 7.45e-03  IR-decay = 2.2e-08
+it  48  E = -33.20508463  Ec = -3.911003  mu = -2.7489  Tr[P] = 10.000000  ||Panom|| = 3.7211e-01  |dSigma| = 2.18e-02  IR-decay = 1.3e-08
+it  49  E = -33.14050957  Ec = -4.093452  mu = -2.7574  Tr[P] = 10.000000  ||Panom|| = 2.3357e-01  |dSigma| = 3.89e-02  IR-decay = 1.3e-08
+it  50  E = -33.21482923  Ec = -3.836916  mu = -2.7468  Tr[P] = 10.000000  ||Panom|| = 4.1330e-01  |dSigma| = 1.86e-02  IR-decay = 1.2e-08
+it  51  E = -33.16929332  Ec = -4.023929  mu = -2.7540  Tr[P] = 10.000000  ||Panom|| = 2.9488e-01  |dSigma| = 3.36e-02  IR-decay = 1.3e-08
+it  52  E = -33.22371526  Ec = -3.747945  mu = -2.7446  Tr[P] = 10.000000  ||Panom|| = 4.5786e-01  |dSigma| = 1.55e-02  IR-decay = 1.2e-08
+it  53  E = -33.13684104  Ec = -4.094791  mu = -2.7577  Tr[P] = 10.000000  ||Panom|| = 2.3136e-01  |dSigma| = 3.87e-02  IR-decay = 1.3e-08
+it  54  E = -33.20242983  Ec = -3.887807  mu = -2.7485  Tr[P] = 10.000000  ||Panom|| = 3.8447e-01  |dSigma| = 1.89e-02  IR-decay = 1.3e-08
+it  55  E = -33.24314438  Ec = -1.868350  mu = -2.7313  Tr[P] = 10.000000  ||Panom|| = 1.0653e+00  |dSigma| = 6.90e-02  IR-decay = 3.1e-08
